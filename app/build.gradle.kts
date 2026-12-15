@@ -37,7 +37,7 @@ configurations.named("androidLintTool") {
     extendsFrom(lintToolSecurity.get())
 }
 dependencies {
-    add(lintToolSecurity.name, platform("org.bouncycastle:bc-jdk18on-bom:1.85"))
+    add(lintToolSecurity.name, platform("org.bouncycastle:bc-jdk18on-bom:1.87"))
     implementation("com.google.android.gms:play-services-auth:22.0.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
@@ -48,13 +48,13 @@ dependencies {
     ksp("androidx.room:room-compiler:2.8.5")
     // Room, Robolectric and lint resolve Guava on separate classpaths.
     constraints {
-        add("ksp", "com.google.guava:guava:33.7.2-jre") {
+        add("ksp", "com.google.guava:guava:33.8.0-jre") {
             because("GHSA-xxph-c9ww-hj94")
         }
-        testImplementation("com.google.guava:guava:33.7.2-jre") {
+        testImplementation("com.google.guava:guava:33.8.0-jre") {
             because("GHSA-xxph-c9ww-hj94")
         }
-        add(lintToolSecurity.name, "com.google.guava:guava:33.7.2-jre") {
+        add(lintToolSecurity.name, "com.google.guava:guava:33.8.0-jre") {
             because("GHSA-xxph-c9ww-hj94")
         }
         add(lintToolSecurity.name, "org.apache.commons:commons-lang3:3.18.0") {
