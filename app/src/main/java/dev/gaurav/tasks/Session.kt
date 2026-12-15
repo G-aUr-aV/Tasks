@@ -120,9 +120,10 @@ class Session(app:Application): AndroidViewModel(app) {
         save("Task added",false,after={drafts.remove(key);sheet="";then()}) { it.put(item) }
     }
     fun toggle(t:Task) {
+        val timestamp = now().toInstant().toEpochMilli()
         save(if(t.done==0L)"Task completed" else "Task reopened",after={sheet="";if(page=="Task details")back()}) {
             if(it.task(t.id)!=t) throw StaleData()
-            it.toggle(t)
+            it.toggle(t, timestamp)
         }
     }
     fun trash(t:Task) {

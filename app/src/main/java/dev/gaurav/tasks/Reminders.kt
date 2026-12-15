@@ -71,34 +71,39 @@ object Alerts {
 }
 class AlertReceiver: BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        val action = intent.action ?: return
+        val rebuild = action == Intent.ACTION_BOOT_COMPLETED ||
+            action == Intent.ACTION_MY_PACKAGE_REPLACED || action == Intent.ACTION_TIME_CHANGED
+        if (!rebuild) {
+            if (action != "alert" && action != "done" && action != "snooze" && action != "dismiss") return
+            val uri = intent.data ?: return
+            if (uri.scheme != "daylight" || uri.authority != "reminder" || uri.pathSegments.size != 1) return
+        }
         val pending=goAsync()
         val ctx=context.applicationContext
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val store=ctx.store
                 val b=store.load()
-                when(intent.action) {
-                    Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED -> {
-                        Alerts.update(ctx,null,b)
-                    }
-                    else -> {
-                        val id=intent.data?.lastPathSegment ?: return@launch
-                        val expected=intent.getLongExtra("time",0)
-                        val t=b.task(id)?.takeIf { it.open && it.reminder==expected && expected>0 } ?: return@launch
-                        if(intent.action=="alert") Alerts.show(ctx,t,b)
-                        else {
-                            if(intent.action!="dismiss") store.change { current ->
-                                val fresh=current.task(id)
-                                when {
-                                    fresh==null || !fresh.open || fresh.reminder!=expected -> current
-                                    intent.action=="done" -> current.toggle(fresh)
-                                    intent.action=="snooze" -> current.put(fresh.copy(
-                                        reminder=System.currentTimeMillis()+60_000L*current.prefs.snooze),"Snoozed")
-                                    else -> current
-                                }
+                if (rebuild) {
+                    Alerts.update(ctx,null,b)
+                } else {
+                    val id=intent.data?.lastPathSegment ?: return@launch
+                    val expected=intent.getLongExtra("time",0)
+                    val t=b.task(id)?.takeIf { it.open && it.reminder==expected && expected>0 } ?: return@launch
+                    if(action=="alert") Alerts.show(ctx,t,b)
+                    else {
+                        if(action!="dismiss") store.change { current ->
+                            val fresh=current.task(id)
+                            when {
+                                fresh==null || !fresh.open || fresh.reminder!=expected -> current
+                                action=="done" -> current.toggle(fresh)
+                                action=="snooze" -> current.put(fresh.copy(
+                                    reminder=System.currentTimeMillis()+60_000L*current.prefs.snooze),"Snoozed")
+                                else -> current
                             }
-                            ctx.getSystemService(NotificationManager::class.java).cancel(id,1)
                         }
+                        ctx.getSystemService(NotificationManager::class.java).cancel(id,1)
                     }
                 }
             } catch (_:Exception) {

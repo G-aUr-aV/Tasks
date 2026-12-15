@@ -18,3 +18,5 @@ Tasks - *.html
 *.env
 
 __pycache__/
+
+PRODUCT.md

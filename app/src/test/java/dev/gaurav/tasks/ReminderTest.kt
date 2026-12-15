@@ -3,6 +3,10 @@ package dev.gaurav.tasks
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.net.Uri
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,6 +24,18 @@ class ReminderTest {
     private val notifications get() = context.getSystemService(NotificationManager::class.java)
     private val item = Task(title="Pick up the print", reminder=System.currentTimeMillis()+300_000)
     private val book = Book(tasks=listOf(item))
+
+    @Test fun unexpectedBroadcastsAreRejectedBeforeOpeningTheStore() {
+        val guarded = object : ContextWrapper(context) {
+            override fun getApplicationContext(): Context = error("Unexpected access to task data")
+        }
+        val receiver = AlertReceiver()
+        receiver.onReceive(guarded, Intent())
+        receiver.onReceive(guarded, Intent("unknown", Uri.parse("daylight://reminder/id")))
+        receiver.onReceive(guarded, Intent("done", Uri.parse("daylight://task/id")))
+        receiver.onReceive(guarded, Intent("dismiss", Uri.parse("daylight://reminder/id/extra")))
+        receiver.onReceive(guarded, Intent("snooze"))
+    }
 
     @Test fun reschedulingAndCompletingOneOfTwoAlarmsPreservesTheOther() {
         val other = item.copy(id=uid(), title="Call the framer")

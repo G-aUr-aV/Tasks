@@ -15,7 +15,6 @@ import org.robolectric.annotation.*
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[35],qualifiers="en-rUS-w412dp-h892dp-notnight-mdpi")
-@SQLiteMode(SQLiteMode.Mode.NATIVE)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DaylightTest {
     @get:Rule val ui=createAndroidComposeRule<MainActivity>()
@@ -38,7 +37,7 @@ class DaylightTest {
     }
     @Test fun captureCompleteUndo() {
         ready()
-        runBlocking { session.store.change { Book() } }
+        runBlocking { session.store.change { Book(prefs=Preferences(zone=time.zone.id)) } }
         ui.runOnIdle { session.fixedTime=time.withHour(9).withMinute(0) }
         ui.onNodeWithText("Your day is open").assertIsDisplayed()
         capture("empty")

@@ -12,16 +12,10 @@ Use a spare Android profile for restore testing. The app starts empty. An APK up
 
 The app’s local database and snapshots live in Android private storage. A readable JSON export is unencrypted and omits history, settings and Trash. A .daylight file includes them. It excludes Google credentials, the backup schedule and the backup password. The password cannot be recovered from a portable backup.
 
-## Release checks on 14 and 15 December 2026
+## Automated checks
 
-All 32 distinct tests passed across two runs. On 14 December the local 1.0.0 build passed 29 tests. Twelve Android 15 Robolectric tests used native graphics and SQLite. They cover consecutive adds, draft recovery between tabs, activity recreation, completion and Undo, checklist editing, search, projects, Trash, edit history, bulk moves, restore safety, text scaling and separate Calendar controls. A simulated account exercised the persistent Android job queue and disconnect path. Nine Calendar tests exercised synthetic Google Tasks replies. Eight additional tests covered planning, encrypted archives and Drive rotation.
+[Android checks](https://github.com/G-aUr-aV/Tasks/actions/workflows/android.yml) runs release unit tests, lint with warnings treated as errors, APK policy tests and bundle assembly. CI generates a temporary signing key and verifies the APK signature, ZIP alignment, package, SDK levels, launcher and permissions. The key is discarded after each build.
 
-On 15 December, the 17 planning, backup and Calendar tests passed again with three new Android 15 Robolectric notification tests. The new tests cover rescheduling and cancelling individual alarms, targeting the right task from notification actions, and respecting the notification preference when rebuilding the alarm schedule. They use local Android service doubles. The production source and signed APK are unchanged.
+On hosted API 35, 36 and 37 emulators the suite saves a synthetic task, tests encrypted archive recovery and tamper detection, reinstalls the same build over the existing app, verifies persistence, then checks notification delivery with the screen off and completes the task from the notification. Each job retains evidence for seven days. This tests reinstallation of the first version. Future releases should also test upgrades from the preceding version.
 
-Release lint found zero errors and 15 warnings for SDK or dependency versions, the adaptive icon folder qualifier and SharedPreferences API style. The release passed APK signature v2 verification, certificate matching, ZIP integrity and 16 KB alignment checks. The SHA-256 digest is beside the APK. From its directory, verify the download with the following command.
-
-```sh
-sha256sum -c Tasks-1.0.0.apk.sha256
-```
-
-Live phone testing was excluded. The Android 11 emulator restarted during boot. A fresh Android 15 emulator was stopped before its package service became available. APK installation, live Google sign-in, Drive transfers, Calendar propagation, job timing and notification delivery remain unverified. No personal tasks were used in the tests. The preview screenshots show synthetic data.
+CodeQL checks Kotlin, Python and GitHub Actions. Changes to Gradle on main trigger dependency submission for Dependabot. Live Google sign-in, Drive transfers, Calendar propagation and physical phone behaviour are outside the automated checks.

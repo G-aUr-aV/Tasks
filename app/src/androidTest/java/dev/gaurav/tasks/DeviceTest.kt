@@ -39,7 +39,9 @@ class DeviceTest {
         ctx.store.change(saved) { it.put(scheduled) }
         assertTrue(notificationsAllowed(ctx))
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        automation.executeShellCommand("input keyevent KEYCODE_SLEEP").use { it.close() }
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(
+            automation.executeShellCommand("input keyevent KEYCODE_SLEEP")
+        ).use { it.readBytes() }
         val manager = ctx.getSystemService(NotificationManager::class.java)
         kotlinx.coroutines.withTimeout(180_000) {
             while(manager.activeNotifications.none { it.tag==item.id }) kotlinx.coroutines.delay(500)

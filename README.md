@@ -16,7 +16,7 @@ Debug and personal releases share a package name and use different signing keys.
 ## Using Tasks
 
 - Type in Today and press Add or the keyboard action. Choose a project and date first if useful. Tap the title to edit, the coloured circle to complete, and the three dots for actions. A plan controls where an item appears. The deadline stays fixed when the plan moves.
-- In notes, use the checklist button or type `- [ ] A step`. Tap a checkbox to save its state. Bold, italic and web links use basic Markdown. Earlier versions retains up to 30 edits per task.
+- In notes, use the checklist button or type `- [ ] A step`. Tap a checkbox to save its state. Bold, italic and web links use basic Markdown. Earlier versions retain up to 30 edits per task.
 - Upcoming groups future plans. Select tasks to reschedule together. A date after a deadline prompts before saving.
 - Search covers titles, labels, notes and projects. Open More for all tasks, Done, Trash, project management and settings.
 - Reminders use local Android notifications. Timing may vary with battery and background restrictions. The default time zone follows the phone.
