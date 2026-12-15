@@ -48,13 +48,13 @@ dependencies {
     ksp("androidx.room:room-compiler:2.8.5")
     // Room, Robolectric and lint resolve Guava on separate classpaths.
     constraints {
-        add("ksp", "com.google.guava:guava:33.7.2-jre") {
+        add("ksp", "com.google.guava:guava:33.8.0-jre") {
             because("GHSA-xxph-c9ww-hj94")
         }
-        testImplementation("com.google.guava:guava:33.7.2-jre") {
+        testImplementation("com.google.guava:guava:33.8.0-jre") {
             because("GHSA-xxph-c9ww-hj94")
         }
-        add(lintToolSecurity.name, "com.google.guava:guava:33.7.2-jre") {
+        add(lintToolSecurity.name, "com.google.guava:guava:33.8.0-jre") {
             because("GHSA-xxph-c9ww-hj94")
         }
         add(lintToolSecurity.name, "org.apache.commons:commons-lang3:3.18.0") {

@@ -3,7 +3,7 @@ buildscript {
         // Keep AGP's provider, PKIX and utility jars on the same patched release.
         classpath(platform("org.bouncycastle:bc-jdk18on-bom:1.85"))
         constraints {
-            add("classpath", "com.google.guava:guava:33.7.2-jre") {
+            add("classpath", "com.google.guava:guava:33.8.0-jre") {
                 because("GHSA-xxph-c9ww-hj94")
             }
             add("classpath", "org.apache.commons:commons-lang3:3.18.0") {
