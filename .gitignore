@@ -1,0 +1,18 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+*.jks
+*.keystore
+*.apk
+*.iml
+
+*.p12
+*.sha256
+Tasks-*-source.zip
+!gradle/wrapper/gradle-wrapper.jar.sha256
+Tasks - *.html
+*.fig
+*.aab
+*.env
