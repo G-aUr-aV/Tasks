@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 package dev.gaurav.tasks
 
+import androidx.compose.foundation.text.input.*
+
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -182,7 +184,7 @@ val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","D
 
 @Composable fun RecoveryLaunchers(s:Session){
     val r=s.recovery
-    val activity=LocalContext.current as MainActivity
+    val activity=androidx.activity.compose.LocalActivity.current as MainActivity
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()){
         val owner=it.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
         if(it.resultCode==Activity.RESULT_OK&&!owner.isNullOrEmpty())r.authenticate(r.command,owner)
@@ -361,7 +363,7 @@ val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","D
 
 @Composable fun Compare(label:String,a:String,b:String){
     Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=16.dp),verticalAlignment=Alignment.CenterVertically){
-        Txt(label,16,500,m=Modifier.weight(1.5f))
+        Txt(label,16,500,modifier=Modifier.weight(1.5f))
         Txt(a,if(label=="")13 else 16,500,c.mut,Modifier.weight(1f),center=true)
         Txt(b,if(label=="")13 else 16,600,c.action,Modifier.weight(1f),center=true)
     }
@@ -378,16 +380,18 @@ val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","D
 @Composable private fun PasswordForm(s:Session,r:Recovery,busy:Boolean){
     val unlock=s.page=="Unlock backup"
     val file=s.page=="Save backup file"
-    var password by remember { mutableStateOf("") }
-    var again by remember { mutableStateOf("") }
-    Txt(when {unlock->r.source; file->"Save an encrypted copy";else->"Protect your backup"},24,600,m=Modifier.padding(6.dp))
+    val first=remember { TextFieldState() }
+    val confirmation=remember { TextFieldState() }
+    val password=first.text.toString()
+    val again=confirmation.text.toString()
+    Txt(when {unlock->r.source; file->"Save an encrypted copy";else->"Protect your backup"},24,600,modifier=Modifier.padding(6.dp))
     Hint(when {unlock->"Use the password you chose when you created this copy."
         file->"Choose Google Drive or a folder on your device in the Android file picker."
         else ->"You’ll need this password to restore from ${r.account} on another phone."})
     Gap()
-    Field(if(unlock)"Backup password" else "Password",password,{password=it},password=true)
+    PasswordField(if(unlock)"Backup password" else "Password",first)
     if(!unlock){
-        Gap();Field("Confirm password",again,{again=it},password=true)
+        Gap();PasswordField("Confirm password",confirmation)
         if(password.length<8)Hint("Use at least 8 characters.")
         else if(again.isNotEmpty()&&password!=again)Hint("The passwords don’t match.")
         Gap();Info("Keep your password safe","Tasks can’t reset it. Save it separately from the backup.",I.ic_key)

@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 package dev.gaurav.tasks
 
+import androidx.compose.foundation.text.input.*
+
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -36,9 +38,11 @@ import dev.gaurav.tasks.R.drawable as I
     val fm=LocalFocusManager.current
     val focus=remember { FocusRequester() }
     var active by remember { mutableStateOf(false) }
-    val title=t.title
+    val input=remember(key) { TextFieldState(t.title) }
+    val title=input.text.toString()
+    SideEffect { if(t.title!=title) s.drafts[key]=t.copy(title=title) }
     val enabled=title.isNotBlank()&&!s.busy
-    fun submit(){if(enabled)s.add(key,t){fm.clearFocus()} }
+    fun submit(){if(enabled)s.add(key,t.copy(title=title)){input.clearText();fm.clearFocus()} }
     LaunchedEffect(s.focus){ if(s.focus>0 && key==s.draftKey) {focus.requestFocus();s.focus=0} }
     Panel(high=active,focus=active,r=20){
         Gap(5)
@@ -46,12 +50,12 @@ import dev.gaurav.tasks.R.drawable as I
             Box(Modifier.size(45.dp,48.dp).clickable(onClickLabel="New task"){ focus.requestFocus() },Alignment.Center) {
                 Box(Modifier.size(26.dp).background(gradient,CircleShape),Alignment.Center){IconPic(I.ic_plus,20,Color.White)}
             }
-            BasicTextField(title,{s.drafts[key]=t.copy(title=it.take(2000))},
+            BasicTextField(input,
                 Modifier.weight(1f).focusRequester(focus).onFocusChanged { active=it.isFocused }
                     .semantics { contentDescription="Task title" }.padding(vertical=10.dp),
-                singleLine=true,textStyle=style(16,600),cursorBrush=SolidColor(c.action),
+                inputTransformation=InputTransformation.maxLengthTrim(2000),lineLimits=TextFieldLineLimits.SingleLine,textStyle=style(16,600),cursorBrush=SolidColor(c.action),
                 keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences,imeAction=ImeAction.Done),
-                keyboardActions=KeyboardActions(onDone={submit()}),decorationBox={ inner ->
+                onKeyboardAction={submit()},decorator={ inner ->
                     if(title.isEmpty()) Txt("Add a task…",17,400,c.mut,lines=1)
                     inner()
                 })

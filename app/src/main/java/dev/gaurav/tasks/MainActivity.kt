@@ -78,7 +78,7 @@ val tabIcons=listOf(I.ic_sun,I.ic_calendar_week,I.ic_search,I.ic_dots)
     val dark=when(b.prefs.theme) { "Light"->false; "Dark"->true; else->isSystemInDarkTheme() }
     val colors=remember(dark){Palette(dark)}
     val view=LocalView.current
-    val activity=LocalContext.current as MainActivity
+    val activity=androidx.activity.compose.LocalActivity.current as MainActivity
     SideEffect {
         WindowCompat.getInsetsController(activity.window,view).apply {
             isAppearanceLightStatusBars=!dark
@@ -88,7 +88,7 @@ val tabIcons=listOf(I.ic_sun,I.ic_calendar_week,I.ic_search,I.ic_dots)
     val scheme=(if(dark) darkColorScheme() else lightColorScheme()).copy(primary=colors.btn,onPrimary=colors.on,
         surface=colors.sheet,onSurface=colors.ink,onSurfaceVariant=colors.mut)
     val density=LocalDensity.current
-    CompositionLocalProvider(Colors provides colors, LocalDensity provides Density(density.density,density.fontScale*b.prefs.scale)) {
+    CompositionLocalProvider(LocalPalette provides colors, LocalDensity provides Density(density.density,density.fontScale*b.prefs.scale)) {
         MaterialTheme(colorScheme=scheme) { AppContent(s,b) }
     }
 }
@@ -138,11 +138,11 @@ val tabIcons=listOf(I.ic_sun,I.ic_calendar_week,I.ic_search,I.ic_dots)
         text={Txt(s.error,15,400)}, confirmButton={ if(s.retry!=null) Link("Try again"){s.error="";s.retry?.invoke();s.retry=null} },
         dismissButton={ Link("Close"){s.error="";s.retry=null} })
 }
-@Composable fun Dock(s:Session,m:Modifier) {
+@Composable fun Dock(s:Session,modifier:Modifier) {
     val selected=when(s.page){ "Task details"->s.pages.dropLast(1).lastOrNull(); "All tasks"->"More";else->s.page }
     val base=if(c.dark)rgb(0x110F1D)else rgb(0xEEE7F6)
     val bottom=if(c.dark)rgb(0x19131E)else rgb(0xF9E4E1)
-    Column(m.background(Brush.verticalGradient(0f to base.copy(0f),.36f to base,1f to bottom))
+    Column(modifier.background(Brush.verticalGradient(0f to base.copy(0f),.36f to base,1f to bottom))
         .padding(start=10.dp,end=10.dp,top=39.dp,bottom=3.dp)) {
         Panel(high=true,r=25){
             Row(Modifier.fillMaxWidth().padding(6.dp)){

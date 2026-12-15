@@ -1,5 +1,7 @@
 package dev.gaurav.tasks
 
+import androidx.compose.foundation.text.input.*
+
 import android.app.Application
 import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
@@ -21,7 +23,8 @@ class Session(app:Application): AndroidViewModel(app) {
     val page get()=pages.last()
     var sheet by mutableStateOf("")
     var selected by mutableStateOf<Set<String>?>(null)
-    var query by mutableStateOf("")
+    val search=TextFieldState()
+    val query get()=search.text.toString()
     var filter by mutableStateOf("All")
     var projectId by mutableStateOf("")
     var projectDone by mutableStateOf(false)

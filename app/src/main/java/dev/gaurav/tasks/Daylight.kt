@@ -53,9 +53,9 @@ class Palette(val dark: Boolean) {
     val projects=listOf(choose(0xBA6D08,0xF3AF4E),choose(0x248755,0x6AD49A),choose(0x83851D,0xD5DB6A),
         choose(0xC64577,0xFF89B3),choose(0x7C53C9,0xB7A1FC),choose(0x3269B1,0x77C6F2))
 }
-val Colors = staticCompositionLocalOf { Palette(false) }
-val c: Palette @Composable get()=Colors.current
-val compact: Boolean @Composable get()=LocalConfiguration.current.screenWidthDp < 360 || LocalDensity.current.fontScale > 1.22f
+val LocalPalette = staticCompositionLocalOf { Palette(false) }
+val c: Palette @Composable get()=LocalPalette.current
+val compact: Boolean @Composable get()=LocalWindowInfo.current.containerSize.width < with(LocalDensity.current) { 360.dp.roundToPx() } || LocalDensity.current.fontScale > 1.22f
 
 private val hours = listOf(0.0,6.0,9.0,13.0,17.5,19.5,22.0,24.0)
 private val lightSky = listOf(
@@ -98,9 +98,12 @@ fun Modifier.sky(hour: Double, dark: Boolean) = drawWithCache {
     fontFamily=Geist, fontWeight=FontWeight(w), fontSize=z.sp, lineHeight=lh.sp, color=color,
     letterSpacing=when { z>29 -> -1.4; z>19 -> -.65; z>=15 -> -.22; else -> 0.0 }.sp,
     platformStyle=PlatformTextStyle(includeFontPadding=false))
-@Composable fun Txt(s:String,z:Int=16,w:Int=500,color:Color=c.ink,m:Modifier=Modifier,
+@Composable fun Txt(s:String,z:Int,w:Int,modifier:Modifier=Modifier,
+    lh:Int=(z*1.37).toInt(),lines:Int=Int.MAX_VALUE,center:Boolean=false,strike:Boolean=false) =
+    Txt(s,z,w,c.ink,modifier,lh,lines,center,strike)
+@Composable fun Txt(s:String,z:Int,w:Int,color:Color,modifier:Modifier=Modifier,
     lh:Int=(z*1.37).toInt(),lines:Int=Int.MAX_VALUE,center:Boolean=false,strike:Boolean=false) {
-    Text(s,m,style=style(z,w,color,lh),maxLines=lines,overflow=TextOverflow.Ellipsis,
+    Text(s,modifier,style=style(z,w,color,lh),maxLines=lines,overflow=TextOverflow.Ellipsis,
         textAlign=if(center) TextAlign.Center else TextAlign.Start,
         textDecoration=if(strike) TextDecoration.LineThrough else null)
 }
@@ -113,18 +116,21 @@ fun Modifier.sky(hour: Double, dark: Boolean) = drawWithCache {
 @Composable fun Gap(h:Int=16) = Spacer(Modifier.height(h.dp))
 @Composable fun Space(w:Int=8) = Spacer(Modifier.width(w.dp))
 @Composable fun Line(left:Int=16) = HorizontalDivider(Modifier.padding(start=left.dp,end=16.dp),color=c.line)
-@Composable fun Panel(m:Modifier=Modifier,high:Boolean=false,focus:Boolean=false,r:Int=21,body:@Composable ColumnScope.()->Unit) {
+@Composable fun Panel(modifier:Modifier=Modifier,high:Boolean=false,focus:Boolean=false,r:Int=21,body:@Composable ColumnScope.()->Unit) {
     val shape=RoundedCornerShape(r.dp)
     val edge=if (focus) c.action else Color.White.copy(alpha=if(c.dark) .105f else .88f)
-    Column(m.fillMaxWidth().shadow(if(high) 10.dp else 7.dp,shape,
+    Column(modifier.fillMaxWidth().shadow(if(high) 10.dp else 7.dp,shape,
         ambientColor=rgb(0x554582).copy(.28f),spotColor=rgb(0x584D77).copy(.25f))
         .background(c.glass.copy(alpha=if(high) .91f else .71f)).border(if(focus) 1.5.dp else 1.dp,edge,shape),content=body)
 }
-@Composable fun Action(label:String, m:Modifier=Modifier.fillMaxWidth(),soft:Boolean=false,icon:Int?=null,
+@Composable fun Action(label:String,soft:Boolean=false,icon:Int?=null,
+    enabled:Boolean=true,danger:Boolean=false,sun:Boolean=false,click:()->Unit) =
+    Action(label,Modifier.fillMaxWidth(),soft,icon,enabled,danger,sun,click)
+@Composable fun Action(label:String, modifier:Modifier,soft:Boolean=false,icon:Int?=null,
     enabled:Boolean=true,danger:Boolean=false,sun:Boolean=false,click:()->Unit) {
     val bg=when { !enabled -> c.mut.copy(.1f); danger -> c.danger; soft -> c.soft; else -> c.btn }
     val fg=when { !enabled -> c.mut; sun -> rgb(0x231435); soft -> c.action; else -> c.on }
-    Row(m.heightIn(min=48.dp).clip(RoundedCornerShape(16.dp))
+    Row(modifier.heightIn(min=48.dp).clip(RoundedCornerShape(16.dp))
         .then(if(sun&&enabled) Modifier.background(gradient) else Modifier.background(bg))
         .clickable(enabled=enabled,role=Role.Button,onClick=click).padding(horizontal=16.dp,vertical=10.dp),
         horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {

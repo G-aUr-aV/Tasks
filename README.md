@@ -4,7 +4,7 @@ A phone-first Android planner based on [Todo](https://github.com/G-aUr-aV/ToDo) 
 
 ## Install
 
-Open the signed Tasks APK on Android. To run the debug version on a test emulator with JDK 21, Android SDK 37 and build tools 37.0.0, use the included Gradle wrapper.
+Open the signed Tasks APK on Android. To run the debug version on a test emulator with JDK 21, Android SDK 37.2 and build tools 37.0.0, use the included Gradle wrapper.
 
 ```sh
 ./gradlew :app:installDebug

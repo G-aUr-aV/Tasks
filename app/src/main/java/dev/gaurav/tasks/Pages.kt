@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 package dev.gaurav.tasks
 
+import androidx.compose.foundation.text.input.*
+
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -44,7 +46,7 @@ import dev.gaurav.tasks.R.drawable as I
             b.removed.forEach { t ->
                 Panel { Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Txt(t.title);Gap(6);Txt("Returns to "+if(t.done==0L)"Tasks" else "Done",13,400,c.mut)
+                        Txt(t.title,16,500);Gap(6);Txt("Returns to "+if(t.done==0L)"Tasks" else "Done",13,400,c.mut)
                     }
                     Space();Action("Restore",Modifier,soft=true){s.trash(t)}
                 } };Gap(12)
@@ -105,10 +107,10 @@ import dev.gaurav.tasks.R.drawable as I
     Panel(high=true,r=19){
         Row(Modifier.heightIn(min=60.dp).padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically) {
             IconPic(I.ic_search,24); Space(10)
-            BasicTextField(s.query,{s.query=it},Modifier.weight(1f).semantics {contentDescription="Search tasks"},
-                textStyle=style(16,400),singleLine=true,cursorBrush=SolidColor(c.action),
-                decorationBox={ inner -> if(s.query=="")Txt("Find a task, note or project",16,400,c.mut,lines=1);inner() })
-            if(s.query.isNotEmpty()) Hit(I.ic_x,"Clear search"){s.query=""}
+            BasicTextField(s.search,Modifier.weight(1f).semantics {contentDescription="Search tasks"},
+                textStyle=style(16,400),lineLimits=TextFieldLineLimits.SingleLine,cursorBrush=SolidColor(c.action),
+                decorator={ inner -> if(s.query=="")Txt("Find a task, note or project",16,400,c.mut,lines=1);inner() })
+            if(s.query.isNotEmpty()) Hit(I.ic_x,"Clear search"){s.search.clearText()}
         }
     }
     val q=s.query.trim()
@@ -135,7 +137,7 @@ import dev.gaurav.tasks.R.drawable as I
     }
     if(titles.isEmpty()&&notes.isEmpty()&&projects.isEmpty()) {
         if(q.isEmpty()) Empty("Search your list","Once you add tasks, you can find them by title, project, label or note.",I.ic_search)
-        else Empty("No matches","Try a shorter name or search for a word from the notes.",I.ic_search,"Clear search"){s.query=""}
+        else Empty("No matches","Try a shorter name or search for a word from the notes.",I.ic_search,"Clear search"){s.search.clearText()}
     }
 }
 @Composable fun Done(s:Session,b:Book) {

@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 package dev.gaurav.tasks
 
+import androidx.compose.foundation.text.input.*
+
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -30,16 +32,13 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import dev.gaurav.tasks.R.drawable as I
 
-@Composable fun Field(label:String,value:String,onChange:(String)->Unit,lines:Int=1,password:Boolean=false,
+@Composable fun Field(label:String,value:String,onChange:(String)->Unit,lines:Int=1,
     hint:String="",keyboard:KeyboardType=KeyboardType.Text) {
-    var visible by remember { mutableStateOf(false) }
     OutlinedTextField(value,onChange,Modifier.fillMaxWidth().background(c.glass.copy(.6f),RoundedCornerShape(16.dp)),
         label={Txt(label,14,500,c.mut)},placeholder={ if(hint.isNotBlank())Txt(hint,15,400,c.mut) },
         singleLine=lines==1,minLines=lines,maxLines=if(lines>1) Int.MAX_VALUE else 1,
-        keyboardOptions=KeyboardOptions(keyboardType=if(password)KeyboardType.Password else keyboard,
-            capitalization=if(password||keyboard!=KeyboardType.Text)KeyboardCapitalization.None else KeyboardCapitalization.Sentences),
-        visualTransformation=if(password&&!visible)PasswordVisualTransformation() else VisualTransformation.None,
-        trailingIcon=if(password) { { Hit(if(visible)I.ic_eye_off else I.ic_eye,if(visible)"Hide password" else "Show password"){visible=!visible} } } else null,
+        keyboardOptions=KeyboardOptions(keyboardType=keyboard,
+            capitalization=if(keyboard!=KeyboardType.Text)KeyboardCapitalization.None else KeyboardCapitalization.Sentences),
         textStyle=style(17,500),shape=RoundedCornerShape(16.dp),
         colors=OutlinedTextFieldDefaults.colors(unfocusedBorderColor=c.mut.copy(.35f),focusedBorderColor=c.action))
 }
@@ -71,7 +70,7 @@ import dev.gaurav.tasks.R.drawable as I
     val sunday=s.book.prefs.sunday
     val offset=(ym.atDay(1).dayOfWeek.value-if(sunday)0 else 1)%7
     Row(verticalAlignment=Alignment.CenterVertically) {
-        Txt(ym.atDay(1).label("MMMM yyyy"),17,600,m=Modifier.weight(1f))
+        Txt(ym.atDay(1).label("MMMM yyyy"),17,600,modifier=Modifier.weight(1f))
         Hit(I.ic_chevron_left,"Previous month"){ if(ym.year>1||ym.monthValue>1)month=ym.minusMonths(1).toString() }
         Hit(I.ic_chevron_right,"Next month"){ if(ym.year<9999||ym.monthValue<12)month=ym.plusMonths(1).toString() }
     }
@@ -102,4 +101,14 @@ import dev.gaurav.tasks.R.drawable as I
             }
         }
     }
+}
+
+@Composable fun PasswordField(label:String, state:TextFieldState) {
+    var visible by remember { mutableStateOf(false) }
+    OutlinedSecureTextField(state,Modifier.fillMaxWidth().background(c.glass.copy(.6f),RoundedCornerShape(16.dp)),
+        label={Txt(label,14,500,c.mut)},
+        textObfuscationMode=if(visible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
+        trailingIcon={ Hit(if(visible)I.ic_eye_off else I.ic_eye,if(visible)"Hide password" else "Show password"){visible=!visible} },
+        textStyle=style(17,500),shape=RoundedCornerShape(16.dp),
+        colors=OutlinedTextFieldDefaults.colors(unfocusedBorderColor=c.mut.copy(.35f),focusedBorderColor=c.action))
 }

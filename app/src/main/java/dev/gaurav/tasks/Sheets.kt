@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 package dev.gaurav.tasks
 
+import androidx.compose.foundation.text.input.*
+
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -38,15 +40,16 @@ import android.os.Build
 
 @Composable fun SheetContent(s:Session,b:Book) {
     val name=s.sheet
-    val state=rememberModalBottomSheetState(skipPartiallyExpanded=true)
-    val clipboard=LocalClipboardManager.current
+    val state=rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val clipboard=LocalClipboard.current
+    val copyScope=rememberCoroutineScope()
     ModalBottomSheet(onDismissRequest={s.sheet=""},sheetState=state,containerColor=c.sheet,
         shape=RoundedCornerShape(topStart=28.dp,topEnd=28.dp),
         dragHandle={Box(Modifier.padding(top=10.dp,bottom=14.dp).size(38.dp,4.dp).background(c.mut.copy(.36f),CircleShape))}){
         key(name) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(bottom=24.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
-                    Txt(if(name=="Move tasks")"Move "+quantity(s.selected.orEmpty().size) else name,24,700,m=Modifier.weight(1f))
+                    Txt(if(name=="Move tasks")"Move "+quantity(s.selected.orEmpty().size) else name,24,700,modifier=Modifier.weight(1f))
                     Hit(I.ic_x,"Close"){s.sheet=""}
                 }
                 Gap(10)
@@ -66,7 +69,7 @@ import android.os.Build
                         val t=s.current?:return@Column
                         Panel {
                             if(s.page!="Task details")MenuRow("Open details",I.ic_note){s.details(t)}
-                            MenuRow("Copy name",I.ic_copy){clipboard.setText(AnnotatedString(t.title));s.sheet="";s.notice=Notice("Task name copied")}
+                            MenuRow("Copy name",I.ic_copy){copyScope.launch { clipboard.setClipEntry(ClipEntry(android.content.ClipData.newPlainText("Task",t.title))) };s.sheet="";s.notice=Notice("Task name copied")}
                             MenuRow("Reschedule",I.ic_calendar_week){s.sheet="Plan for"}
                             MenuRow("Set reminder",I.ic_bell){s.sheet="Set reminder"}
                             MenuRow("Earlier versions",I.ic_history){s.go("Earlier versions")}

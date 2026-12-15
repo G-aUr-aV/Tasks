@@ -29,7 +29,7 @@ jobs:
         run: sha256sum --check gradle/wrapper/gradle-wrapper.jar.sha256
       - name: Install Android SDK packages
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
       - name: Test APK policy checker
         run: python3 -m unittest discover -s tools -p 'test_*.py'
       - name: Run Android unit tests and lint
@@ -61,7 +61,7 @@ jobs:
       - name: Build app and instrumentation with an ephemeral key
         run: |
           sudo setfacl -m "u:$(whoami):rw" /dev/kvm
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
           bash tools/ci-build.sh
       - name: Test the reinstall and locked alarm on API ${{ matrix.api }}
         uses: ReactiveCircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0

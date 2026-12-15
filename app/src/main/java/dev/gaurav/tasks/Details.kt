@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 package dev.gaurav.tasks
 
+import androidx.compose.foundation.text.input.*
+
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -35,7 +37,7 @@ import dev.gaurav.tasks.R.drawable as I
     if(t==null){ Head("Task details",s::back);return }
     if(s.page=="Earlier versions"){
         Head(s.page,s::back)
-        Txt(t.title,22,600,m=Modifier.padding(6.dp)); Gap()
+        Txt(t.title,22,600,modifier=Modifier.padding(6.dp)); Gap()
         val versions=b.versions.filter { it.task.id==t.id }
         Panel {
             MenuRow(t.updated.stamp(s.zone),I.ic_history,"Current version"){s.back()}
@@ -71,7 +73,8 @@ import dev.gaurav.tasks.R.drawable as I
         }
         return
     }
-    val clipboard=LocalClipboardManager.current
+    val clipboard=LocalClipboard.current
+    val copyScope=rememberCoroutineScope()
     val uri=LocalUriHandler.current
     val checks=t.checks()
     val notes=checkPattern.replace(t.notes,"").trim()
@@ -83,11 +86,11 @@ import dev.gaurav.tasks.R.drawable as I
         Row(Modifier.fillMaxWidth().padding(horizontal=5.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
             Hit(I.ic_arrow_left,"Back",c.action,s::back)
             Txt("Task details",14,600,c.mut,Modifier.weight(1f))
-            Hit(I.ic_copy,"Copy name"){ clipboard.setText(AnnotatedString(t.title));s.notice=Notice("Task name copied") }
+            Hit(I.ic_copy,"Copy name"){ copyScope.launch { clipboard.setClipEntry(ClipEntry(android.content.ClipData.newPlainText("Task",t.title))) };s.notice=Notice("Task name copied") }
             Hit(I.ic_dots,"Task actions"){s.props(t,"Task actions")}
         }
         Column(Modifier.padding(horizontal=18.dp)){
-            Txt(t.title,23,600,m=Modifier.fillMaxWidth().clickable(onClickLabel="Rename task"){s.props(t,"Edit title")}
+            Txt(t.title,23,600,modifier=Modifier.fillMaxWidth().clickable(onClickLabel="Rename task"){s.props(t,"Edit title")}
                 .padding(vertical=5.dp),lh=29)
             if(b.prefs.tracker.isNotEmpty()) issuePattern.findAll(t.title).map {it.value}.distinct().forEach { id ->
                 Link("Open $id ↗") { runCatching { uri.openUri(b.prefs.tracker.replace("{key}",id)) }.onFailure {s.notice=Notice("No browser available")} }
@@ -160,32 +163,29 @@ import dev.gaurav.tasks.R.drawable as I
 val priorities=listOf("None","Low","Medium","High")
 
 @Composable fun NotesEditor(s:Session,t:Task) {
-    var value by rememberSaveable(stateSaver=TextFieldValue.Saver) { mutableStateOf(TextFieldValue(t.notes,TextRange(t.notes.length))) }
-    val undo=remember{ mutableStateListOf<TextFieldValue>() }
-    val redo=remember{ mutableStateListOf<TextFieldValue>() }
-    fun change(next:TextFieldValue){
-        if(value.text!=next.text) { if(undo.size>=30)undo.removeAt(0);undo.add(value);redo.clear() }
-        value=next
-    }
+    val value=rememberTextFieldState(t.notes)
     fun wrap(left:String,right:String){
-        val start=value.selection.min
-        val end=value.selection.max
-        val next=value.text.substring(0,start)+left+value.text.substring(start,end)+right+value.text.substring(end)
-        change(TextFieldValue(next,TextRange(start+left.length,end+left.length)))
+        value.edit {
+            val start=selection.min
+            val end=selection.max
+            insert(end,right)
+            insert(start,left)
+            selection=TextRange(start+left.length,end+left.length)
+        }
     }
     Panel(high=true,focus=true){
-        BasicTextField(value,::change,Modifier.fillMaxWidth().heightIn(min=165.dp,max=340.dp).padding(17.dp)
+        BasicTextField(value,Modifier.fillMaxWidth().heightIn(min=165.dp,max=340.dp).padding(17.dp)
             .semantics {contentDescription="Notes and checklist"},textStyle=style(16,400,lh=25),cursorBrush=SolidColor(c.action),
-            decorationBox={inner -> if(value.text.isEmpty())Txt("Write notes or add checklist items…",15,400,c.mut);inner()})
+            decorator={inner -> if(value.text.isEmpty())Txt("Write notes or add checklist items…",15,400,c.mut);inner()})
         Line()
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal=4.dp)){
             Hit(I.ic_list_check,"Add checklist item"){wrap(if(value.selection.min==0||value.text[value.selection.min-1]=='\n')"- [ ] " else "\n- [ ] ","")}
             Hit(I.ic_bold,"Bold"){wrap("**","**")};Hit(I.ic_italic,"Italic"){wrap("*","*")}
             Hit(I.ic_link,"Link"){wrap("[","](https://)")}
-            Hit(I.ic_undo_2,"Undo typing"){if(undo.isNotEmpty()){redo.add(value);value=undo.removeAt(undo.lastIndex)}}
-            Hit(I.ic_redo_2,"Redo typing"){if(redo.isNotEmpty()){undo.add(value);value=redo.removeAt(redo.lastIndex)}}
+            Hit(I.ic_undo_2,"Undo typing"){value.undoState.undo()}
+            Hit(I.ic_redo_2,"Redo typing"){value.undoState.redo()}
         }
     }
-    Gap();Action("Save notes",enabled=value.text.length<=80000){s.applyField(t.copy(notes=value.text),"Notes edited")}
+    Gap();Action("Save notes",enabled=value.text.length<=80000){s.applyField(t.copy(notes=value.text.toString()),"Notes edited")}
     if(value.text.length>80000) Hint("Shorten the note to 80,000 characters.")
 }
