@@ -20,3 +20,17 @@ Tasks - *.html
 __pycache__/
 
 PRODUCT.md
+
+# Local task data, exports and signing credentials
+*.daylight
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+*.pem
+*.key
+*.pfx
+.env.*
+keystore.properties
+google-services.json
+Tasks-*.json

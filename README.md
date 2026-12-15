@@ -4,6 +4,19 @@
 
 A phone-first Android planner based on [Todo](https://github.com/G-aUr-aV/ToDo) and the [approved Daylight frames](https://www.figma.com/design/wDV3wRSmxRiW2QElcv5Ry5). Built with Kotlin, Jetpack Compose and Room. Requires Android 8.0 or later. The phone owns the list. No Todo account, web server or Google sign-in is required to plan your day.
 
+[Privacy](docs/privacy.md) · [Development](docs/development.md) · [Changelog](docs/Changelog.md) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
+
+## Screenshots
+
+<p>
+  <a href="docs/screenshots/today.png"><img src="docs/screenshots/today.png" width="23%" alt="Today with three of ten tasks complete" /></a>
+  <a href="docs/screenshots/detail.png"><img src="docs/screenshots/detail.png" width="23%" alt="Task details with notes and a checklist" /></a>
+  <a href="docs/screenshots/upcoming.png"><img src="docs/screenshots/upcoming.png" width="23%" alt="Upcoming tasks grouped by date" /></a>
+  <a href="docs/screenshots/night.png"><img src="docs/screenshots/night.png" width="23%" alt="Today in the dark theme" /></a>
+</p>
+
+Screenshots use fictional tasks from the Android UI tests.
+
 ## Install
 
 Build a signed APK using the release instructions below and open it on Android. CI uses temporary keys and does not publish installable builds. To run the debug version on a test emulator with JDK 21, Android SDK 37.2 and build tools 37.0.0, use the included Gradle wrapper.
@@ -49,3 +62,7 @@ Calendar sharing and encrypted backups have independent controls. Google receive
 The native graphics tests use Robolectric Android 15 and write PNG captures to `app/build/reports/daylight`. On ARM Linux, use an x86-64 test runtime if your Robolectric native libraries require it. The Gradle wrapper verifies its distribution. Use the x86-64 Android build tools or an AAPT2 override for your host.
 
 For a signed release, supply the private PKCS12 path in `TASKS_KEYSTORE` and its password in `TASKS_STORE_PASSWORD` in the build environment. The key alias is `tasks`. Run `./gradlew assembleRelease`. Keep the same certificate for updates and increment versionCode. Keys, passwords, build outputs and live lists are excluded from the source archive.
+
+## License
+
+Tasks is available under the [MIT License](LICENSE). See the notices for [Todo](docs/Todo-LICENSE), [Lucide icons](docs/Lucide-LICENSE) and [Geist typeface](docs/OFL-Geist.txt).

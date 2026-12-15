@@ -9,7 +9,7 @@ buildscript {
             add("classpath", "org.apache.commons:commons-lang3:3.18.0") {
                 because("GHSA-j288-q9x7-2f5v")
             }
-            add("classpath", "org.bitbucket.b_c:jose4j:0.9.6") {
+            add("classpath", "org.bitbucket.b_c:jose4j:0.9.7") {
                 because("GHSA-3677-xxcr-wjqv")
             }
             add("classpath", "org.jdom:jdom2:2.0.6.1") {
