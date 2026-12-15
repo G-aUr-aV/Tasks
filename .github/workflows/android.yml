@@ -1,0 +1,86 @@
+name: Android checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify Gradle Wrapper
+        run: sha256sum --check gradle/wrapper/gradle-wrapper.jar.sha256
+      - name: Install Android SDK packages
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
+      - name: Test APK policy checker
+        run: python3 -m unittest discover -s tools -p 'test_*.py'
+      - name: Run Android unit tests and lint
+        env:
+          JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2
+        run: ./gradlew --no-daemon --console=plain :app:testReleaseUnitTest :app:lintRelease
+      - name: Build and inspect a disposable APK
+        run: bash tools/ci-build.sh
+      - name: Build the unsigned Play bundle
+        run: ./gradlew --no-daemon --console=plain :app:bundleRelease
+
+  locked-reminder:
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [35, 36, "37.0"]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify Gradle Wrapper
+        run: sha256sum --check gradle/wrapper/gradle-wrapper.jar.sha256
+      - name: Build app and instrumentation with an ephemeral key
+        run: |
+          sudo setfacl -m "u:$(whoami):rw" /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
+          bash tools/ci-build.sh
+      - name: Test the reinstall and locked alarm on API ${{ matrix.api }}
+        uses: ReactiveCircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          ram-size: 2048M
+          heap-size: 512M
+          # The API 37 AOSP mapper requires DMA to read task thumbnails back from the host.
+          emulator-options: >-
+            -no-metrics -no-window -noaudio -no-boot-anim -no-snapshot -gpu swiftshader -camera-back none
+            ${{ matrix.api == '37.0' && '-feature GLDirectMem,HasSharedSlotsHostMemoryAllocator' || '' }}
+          disable-animations: false
+          script: bash tools/emulator.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: android-tasks-evidence-api-${{ matrix.api }}
+          path: ${{ runner.temp }}/tasks-evidence/
+          retention-days: 7

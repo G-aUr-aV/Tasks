@@ -16,3 +16,7 @@ Tasks - *.html
 *.fig
 *.aab
 *.env
+
+__pycache__/
+
+PRODUCT.md
