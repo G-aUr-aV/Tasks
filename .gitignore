@@ -16,3 +16,5 @@ Tasks - *.html
 *.fig
 *.aab
 *.env
+
+__pycache__/
