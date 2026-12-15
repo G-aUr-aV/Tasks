@@ -37,7 +37,7 @@ configurations.named("androidLintTool") {
     extendsFrom(lintToolSecurity.get())
 }
 dependencies {
-    add(lintToolSecurity.name, platform("org.bouncycastle:bc-jdk18on-bom:1.85"))
+    add(lintToolSecurity.name, platform("org.bouncycastle:bc-jdk18on-bom:1.87"))
     implementation("com.google.android.gms:play-services-auth:22.0.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
