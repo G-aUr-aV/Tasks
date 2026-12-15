@@ -63,7 +63,7 @@ dependencies {
         add(lintToolSecurity.name, "org.apache.httpcomponents:httpclient:4.5.14") {
             because("GHSA-7r82-7xv7-xcpj")
         }
-        testImplementation("org.bouncycastle:bcprov-jdk18on:1.85") {
+        testImplementation("org.bouncycastle:bcprov-jdk18on:1.87") {
             because("GHSA-qp49-qgx5-5m26 and GHSA-9pwp-9qqc-pr26")
         }
     }

@@ -1,10 +1,12 @@
 # Tasks · Daylight
 
+[![Android checks](https://github.com/G-aUr-aV/Tasks/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/G-aUr-aV/Tasks/actions/workflows/android.yml)
+
 A phone-first Android planner based on [Todo](https://github.com/G-aUr-aV/ToDo) and the [approved Daylight frames](https://www.figma.com/design/wDV3wRSmxRiW2QElcv5Ry5). Built with Kotlin, Jetpack Compose and Room. Requires Android 8.0 or later. The phone owns the list. No Todo account, web server or Google sign-in is required to plan your day.
 
 ## Install
 
-Open the signed Tasks APK on Android. To run the debug version on a test emulator with JDK 21, Android SDK 37.2 and build tools 37.0.0, use the included Gradle wrapper.
+Build a signed APK using the release instructions below and open it on Android. CI uses temporary keys and does not publish installable builds. To run the debug version on a test emulator with JDK 21, Android SDK 37.2 and build tools 37.0.0, use the included Gradle wrapper.
 
 ```sh
 ./gradlew :app:installDebug
