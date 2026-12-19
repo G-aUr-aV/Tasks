@@ -57,7 +57,7 @@ dependencies {
         add(lintToolSecurity.name, "com.google.guava:guava:33.8.0-jre") {
             because("GHSA-xxph-c9ww-hj94")
         }
-        add(lintToolSecurity.name, "org.apache.commons:commons-lang3:3.18.0") {
+        add(lintToolSecurity.name, "org.apache.commons:commons-lang3:3.22.0") {
             because("GHSA-j288-q9x7-2f5v")
         }
         add(lintToolSecurity.name, "org.apache.httpcomponents:httpclient:4.5.14") {
