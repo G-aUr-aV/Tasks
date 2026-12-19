@@ -1,41 +1,28 @@
-@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package dev.gaurav.tasks
 
-import androidx.compose.foundation.text.input.*
-
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.*
-import androidx.compose.foundation.text.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.*
-import androidx.compose.ui.draw.*
-import androidx.compose.ui.focus.*
-import androidx.compose.ui.geometry.*
-import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.drawscope.*
-import androidx.compose.ui.platform.*
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.*
-import androidx.compose.ui.text.font.*
-import androidx.compose.ui.text.input.*
-import androidx.compose.ui.text.style.*
-import androidx.compose.ui.unit.*
-import androidx.activity.compose.BackHandler
-import kotlinx.coroutines.*
-import java.time.*
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-import dev.gaurav.tasks.R.drawable as I
-
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import android.Manifest
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import dev.gaurav.tasks.R.drawable as I
+import kotlinx.coroutines.launch
 
 @Composable fun SheetContent(s:Session,b:Book) {
     val name=s.sheet
@@ -183,11 +170,12 @@ private fun MissingTask(s: Session) {
 }
 @Composable private fun DateFields(s:Session,t:Task?) {
     val due=s.sheet==Sheet.DEADLINE
+    val existingPlan = t?.plan.orEmpty()
     val tasks=if(t==null)s.book.open.filter {it.id in s.selected.orEmpty()} else listOf(t)
-    var date by rememberSaveable {mutableStateOf(if(due)t!!.deadline else t?.plan?:s.day.plusDays(1).toString())}
+    var date by rememberSaveable {mutableStateOf(if(due)t?.deadline.orEmpty() else t?.plan?:s.day.plusDays(1).toString())}
     val missed=tasks.filter { !due && it.deadline!="" && it.deadline<date }
     val equal=tasks.filter { !due && it.deadline!="" && it.deadline==date }
-    val late=missed.isNotEmpty() || (due && date!="" && t!!.plan>date)
+    val late=missed.isNotEmpty() || (due && date!="" && existingPlan>date)
     FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
         listOf("Today" to s.day.toString(),"Tomorrow" to s.day.plusDays(1).toString(),"No date" to "").forEach { (label,value) ->
             Chip(label,if(label=="Today")I.ic_sun else null,date==value){date=value}
@@ -198,7 +186,7 @@ private fun MissingTask(s: Session) {
     when {
         missed.isNotEmpty() -> Info("This plan misses "+if(missed.size==1)"a deadline" else "${missed.size} deadlines",
             missed.take(3).joinToString("\n") { "“"+it.title+"” is due "+it.deadline.date().label()+"." })
-        late -> Info("Deadline before plan","The task is planned for ${t!!.plan.date().label()}.")
+        late -> Info("Deadline before plan","The task is planned for ${existingPlan.date().label()}.")
         equal.isNotEmpty() -> Info("On the deadline","Moving the plan won’t change the deadline.",I.ic_flag)
         else -> Hint(if(due)"The deadline stays put if you move the plan." else "Today also shows any task with a deadline that’s due or overdue.")
     }
@@ -211,7 +199,7 @@ private fun MissingTask(s: Session) {
         else s.applyField(t.copy(plan=date),"Plan changed")
     }
     if(late){
-        Action("Choose another day"){date=if(due)t!!.plan else missed.minOf { it.deadline }}
+        Action("Choose another day"){date=if(due)existingPlan else missed.minOf { it.deadline }}
         Box(Modifier.fillMaxWidth(),Alignment.Center){Link(if(due)"Set anyway" else "Move anyway"){commit()}}
     } else Action(when { date==""-> if(due)"Clear deadline" else "Remove plan"
         due -> "Set deadline for "+date.date().label()
