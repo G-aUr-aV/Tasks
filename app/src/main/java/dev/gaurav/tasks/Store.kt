@@ -24,14 +24,6 @@ data class Record(@PrimaryKey val key: String, val body: String)
 @Database(entities=[Record::class], version=1, exportSchema=true)
 abstract class DatabaseFile : RoomDatabase() { abstract fun records(): Records }
 
-private fun Book.rows() = buildMap {
-    put("prefs",codec.encodeToString(prefs))
-    tasks.forEach { put("t:"+it.id,codec.encodeToString(it)) }
-    projects.forEach { put("p:"+it.id,codec.encodeToString(it)) }
-    versions.groupBy { it.task.id }.forEach { (id, edits) ->
-        edits.forEachIndexed { i,v -> put("v:$id:$i",codec.encodeToString(v)) }
-    }
-}
 private fun List<Record>.book() = Book(
     prefs=firstOrNull { it.key=="prefs" }?.let { codec.decodeFromString<Preferences>(it.body) } ?: Preferences(),
     projects=filter { it.key.startsWith("p:") }.map { codec.decodeFromString<Project>(it.body) },
@@ -77,22 +69,20 @@ class Store(private val context: Context) {
             lock.withLock {
                 val before = _book.value ?: db.records().load().book()
                 if (expected!=null && before!=expected) throw StaleData()
-                val after = transform(before).validate()
+                val after = transform(before).validateChangesFrom(before)
                 if (before!=after) {
-                    // Appearance changes never have to encode a user's entire history.
-                    val prefsOnly = before.copy(prefs = after.prefs) == after
-                    val old = if (prefsOnly) emptyMap() else before.rows()
-                    val new = if (prefsOnly) mapOf("prefs" to codec.encodeToString(after.prefs)) else after.rows()
+                    val delta = RecordChanges(before, after)
                     if (safety) snapshot(before,true)
                     db.runInTransaction {
-                        (old.keys-new.keys).forEach { db.records().remove(it) }
-                        db.records().write(new.filter { old[it.key]!=it.value }.map { Record(it.key,it.value) })
+                        val records = db.records()
+                        delta.removals.forEach(records::remove)
+                        if (delta.writes.isNotEmpty()) records.write(delta.writes)
                     }
                     _book.value=after
                     if (before.tasks != after.tasks || before.prefs != after.prefs) {
                         runCatching { TodayWidget.refresh(context) }
                     }
-                    if (!prefsOnly || before.prefs.notifications != after.prefs.notifications)
+                    if (before.tasks != after.tasks || before.prefs.notifications != after.prefs.notifications)
                         runCatching { Alerts.update(context,before,after) }
                     if(before.tasks!=after.tasks || before.prefs.zone!=after.prefs.zone)
                         runCatching { CalendarSettings(context).enqueue() }
@@ -103,4 +93,3 @@ class Store(private val context: Context) {
         }
 }
 class StaleData: Exception()
-

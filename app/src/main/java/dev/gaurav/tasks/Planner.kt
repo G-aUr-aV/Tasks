@@ -115,13 +115,18 @@ data class Book(
         return copy(tasks=tasks.map { if (it.id in ids && it.open) it.copy(plan=date,updated=now) else it },
             versions=history)
     }
-    fun validate(): Book {
+    fun validate(): Book = validateChangesFrom(null)
+
+    internal fun validateChangesFrom(previous: Book?): Book {
         require(format == 1 && prefs.theme in displayModes)
         require(prefs.scale in 0.8f..1.6f && prefs.snooze in 1..1440)
         require(Page.starts.any { it.startId == prefs.start })
         require(prefs.tracker.isEmpty() || validTracker(prefs.tracker))
         if (prefs.rotationStart.isNotEmpty()) require(prefs.rotationStart.date().year in 1..9999)
         prefs.zoneId()
+        // Only retain this fast path for the same immutable lists loaded and validated by Store.
+        if (previous != null && projects === previous.projects && tasks === previous.tasks &&
+            versions === previous.versions) return this
         val folderIds = projects.map { it.id }.toSet()
         val taskIds = tasks.map { it.id }.toSet()
         require(projects.size==folderIds.size && tasks.size==taskIds.size)
