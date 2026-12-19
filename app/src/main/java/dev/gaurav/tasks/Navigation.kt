@@ -42,6 +42,7 @@ enum class Page(val title: String, val startId: String? = null) {
     companion object {
         val tabs = listOf(TODAY, UPCOMING, SEARCH, MORE)
         val starts = tabs + ALL_TASKS
+
         fun start(id: String) = starts.firstOrNull { it.startId == id } ?: TODAY
     }
 }
@@ -71,5 +72,5 @@ enum class Sheet(val title: String) {
     OPEN_ON("Open on"),
     WEEK_STARTS_ON("Week starts on"),
     SNOOZE_FOR("Snooze for"),
-    TIME_ZONE("Time zone")
+    TIME_ZONE("Time zone"),
 }

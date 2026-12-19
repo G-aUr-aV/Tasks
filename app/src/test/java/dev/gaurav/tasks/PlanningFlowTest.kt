@@ -1,12 +1,6 @@
 package dev.gaurav.tasks
 
-import androidx.compose.ui.graphics.toArgb
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.view.inspector.WindowInspector
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import java.io.File
 import java.time.*
 import kotlinx.coroutines.runBlocking
 import org.junit.*
@@ -15,31 +9,45 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.*
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk=[35],qualifiers="en-rUS-w412dp-h892dp-notnight-mdpi")
+@Config(sdk = [35], qualifiers = "en-rUS-w412dp-h892dp-notnight-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PlanningFlowTest : WorkspaceFixture() {
-    @Test fun moveTwoCheckDeadlineUndo() {
+    @Test
+    fun moveTwoCheckDeadlineUndo() {
         fixture()
-        val a=Task(title="Call the landlord about the tap",plan="2026-12-15",deadline="2026-12-16",project=session.book.projects[0].id)
-        val b=Task(title="Order a standing desk mat",plan=a.plan,project=session.book.projects[4].id)
-        runBlocking {session.store.change { it.put(b).put(a) }}
+        val a =
+            Task(
+                title = "Call the landlord about the tap",
+                plan = "2026-12-15",
+                deadline = "2026-12-16",
+                project = session.book.projects[0].id,
+            )
+        val b =
+            Task(
+                title = "Order a standing desk mat",
+                plan = a.plan,
+                project = session.book.projects[4].id,
+            )
+        runBlocking { session.store.change { it.put(b).put(a) } }
         click("Upcoming")
         capture("upcoming")
         click("Select tasks")
-        click(a.title); click(b.title)
+        click(a.title)
+        click(b.title)
         click("Move 2 tasks")
         ui.onNodeWithContentDescription("17 December 2026").performClick()
         ui.onNodeWithText("This plan misses a deadline").performScrollTo().assertIsDisplayed()
         capture("deadline")
         ui.onNodeWithText("Move anyway").performScrollTo().performClick()
         ready()
-        Assert.assertEquals(a.deadline,session.book.task(a.id)?.deadline)
-        Assert.assertEquals("2026-12-17",session.book.task(b.id)?.plan)
+        Assert.assertEquals(a.deadline, session.book.task(a.id)?.deadline)
+        Assert.assertEquals("2026-12-17", session.book.task(b.id)?.plan)
         click("Undo")
-        Assert.assertEquals(a.plan,session.book.task(a.id)?.plan)
+        Assert.assertEquals(a.plan, session.book.task(a.id)?.plan)
     }
 
-    @Test fun planDateAndPerDayDraftSurviveDetailsAndBack() {
+    @Test
+    fun planDateAndPerDayDraftSurviveDetailsAndBack() {
         fixture()
         ui.onNodeWithText("Mon, 14 Dec").performClick()
         ready()
@@ -55,14 +63,18 @@ class PlanningFlowTest : WorkspaceFixture() {
         ui.onNodeWithContentDescription("Tuesday 15 December 2026").performClick()
         ui.onNodeWithText("Pick up mail").assertIsDisplayed()
         click("Add")
-        Assert.assertEquals("2026-12-15",session.book.tasks.first { it.title=="Pick up mail" }.plan)
+        Assert.assertEquals(
+            "2026-12-15",
+            session.book.tasks.first { it.title == "Pick up mail" }.plan,
+        )
         click("Today")
         ui.onNodeWithText("Pay electricity bill").assertIsDisplayed()
     }
 
-    @Test fun focusCanSkipMakeProgressAndUndo() {
+    @Test
+    fun focusCanSkipMakeProgressAndUndo() {
         fixture()
-        ui.runOnIdle { session.preferences { copy(theme=DisplayMode.DARK,world="christmas") } }
+        ui.runOnIdle { session.preferences { copy(theme = DisplayMode.DARK, world = "christmas") } }
         ready()
         click("Focus")
         click("Skip")
@@ -78,7 +90,8 @@ class PlanningFlowTest : WorkspaceFixture() {
         ui.onNodeWithText("2/3").assertIsDisplayed()
     }
 
-    @Test fun searchFiltersSurviveReturningFromANote() {
+    @Test
+    fun searchFiltersSurviveReturningFromANote() {
         fixture()
         click("Search")
         click("Notes")
@@ -95,9 +108,14 @@ class PlanningFlowTest : WorkspaceFixture() {
         ui.onNodeWithText("No matches").assertIsDisplayed()
     }
 
-    @Test fun reminderPresetsAndAddStepAreSaved() {
+    @Test
+    fun reminderPresetsAndAddStepAreSaved() {
         fixture()
-        ui.runOnIdle { session.preferences { copy(theme=DisplayMode.DARK,world="reef",notifications=false) } }
+        ui.runOnIdle {
+            session.preferences {
+                copy(theme = DisplayMode.DARK, world = "reef", notifications = false)
+            }
+        }
         ready()
         click("Pay electricity bill")
         ui.onNodeWithText("Add step").performScrollTo().performClick()
@@ -110,79 +128,94 @@ class PlanningFlowTest : WorkspaceFixture() {
         capture("time")
         ui.onNode(hasText("Set reminder") and hasClickAction()).performScrollTo().performClick()
         ready()
-        val item=runBlocking { Store(ui.activity.application).load() }.tasks.first { it.title=="Pay electricity bill" }
-        Assert.assertEquals(time.plusMinutes(15).toInstant().toEpochMilli(),item.reminder)
-        Assert.assertEquals("- [ ] Find last month’s statement",item.notes)
+        val item =
+            runBlocking { Store(ui.activity.application).load() }
+                .tasks
+                .first { it.title == "Pay electricity bill" }
+        Assert.assertEquals(time.plusMinutes(15).toInstant().toEpochMilli(), item.reminder)
+        Assert.assertEquals("- [ ] Find last month’s statement", item.notes)
         Assert.assertFalse(session.book.prefs.notifications)
     }
 
-    @Test fun fastCheckboxChangesMergeAndStaleEditorsDoNotOverwriteNewNotes() {
+    @Test
+    fun fastCheckboxChangesMergeAndStaleEditorsDoNotOverwriteNewNotes() {
         fixture()
-        val task=session.book.tasks[1]
+        val task = session.book.tasks[1]
         ui.runOnIdle {
-            session.toggleStep(task,1)
-            session.toggleStep(task,2)
+            session.toggleStep(task, 1)
+            session.toggleStep(task, 2)
         }
         ready()
-        val changed=session.book.task(task.id)!!
-        Assert.assertTrue(changed.checks().all { it.groupValues[1]=="x" })
-        ui.runOnIdle { session.props(changed,Sheet.EDIT_NOTES) }
+        val changed = session.book.task(task.id)!!
+        Assert.assertTrue(changed.checks().all { it.groupValues[1] == "x" })
+        ui.runOnIdle { session.props(changed, Sheet.EDIT_NOTES) }
         ready()
-        ui.onNodeWithContentDescription("Notes and checklist").performTextReplacement("A local draft")
-        runBlocking { session.store.change { it.put(changed.copy(notes="Updated in another window")) } }
+        ui.onNodeWithContentDescription("Notes and checklist")
+            .performTextReplacement("A local draft")
+        runBlocking {
+            session.store.change { it.put(changed.copy(notes = "Updated in another window")) }
+        }
         ready()
         click("Save notes")
-        Assert.assertEquals("Updated in another window",session.book.task(task.id)!!.notes)
+        Assert.assertEquals("Updated in another window", session.book.task(task.id)!!.notes)
         Assert.assertTrue(session.error.isNotBlank())
         click("Close")
         ui.onNodeWithText("A local draft").assertExists()
     }
 
-    @Test fun recurringDatesShareTheSamePreviewAndSavedOccurrence() {
+    @Test
+    fun recurringDatesShareTheSamePreviewAndSavedOccurrence() {
         fixture()
         click("Pay electricity bill")
         ui.onNodeWithContentDescription("Add a property").performClick()
         click("Repeat")
         click("Weekly")
-        ui.onNodeWithText("Completing this task creates the next one for Monday 21 December 2026.").assertIsDisplayed()
+        ui.onNodeWithText("Completing this task creates the next one for Monday 21 December 2026.")
+            .assertIsDisplayed()
         click("Save repeat")
         click("Complete")
         ui.onNodeWithText("4 of 10 done").assertIsDisplayed()
-        val next=session.book.open.single { it.title=="Pay electricity bill" }
-        Assert.assertEquals("2026-12-21",next.plan)
-        Assert.assertEquals("2026-12-21",next.deadline)
+        val next = session.book.open.single { it.title == "Pay electricity bill" }
+        Assert.assertEquals("2026-12-21", next.plan)
+        Assert.assertEquals("2026-12-21", next.deadline)
         click("Undo")
-        Assert.assertEquals("2026-12-14",session.book.open.single { it.title==next.title }.plan)
+        Assert.assertEquals("2026-12-14", session.book.open.single { it.title == next.title }.plan)
         Assert.assertNull(session.book.task(next.id))
     }
 
-    @Test fun removingTheItemBehindAnEditorDoesNotCrashOrBringItBack() {
+    @Test
+    fun removingTheItemBehindAnEditorDoesNotCrashOrBringItBack() {
         fixture()
         click("Pay electricity bill")
         click("Pay electricity bill")
         ui.onNodeWithText("Save title").assertIsDisplayed()
-        runBlocking { session.store.change { old -> old.copy(tasks=old.tasks.drop(1)) } }
+        runBlocking { session.store.change { old -> old.copy(tasks = old.tasks.drop(1)) } }
         ready()
         click("Back to list")
         ui.onNodeWithText("Pay electricity bill").assertDoesNotExist()
         ui.onNodeWithContentDescription("Task title").assertIsDisplayed()
     }
 
-    @Test fun returningFromLargeHistoryAndSearchKeepsTheSelectedRowInView() {
+    @Test
+    fun returningFromLargeHistoryAndSearchKeepsTheSelectedRowInView() {
         fixture()
-        val tasks=List(1000) { i ->
-            Task(title="Revision "+i, updated=1_000_000L-i, notes="Draft number "+i)
-        }
+        val tasks =
+            List(1000) { i ->
+                Task(title = "Revision " + i, updated = 1_000_000L - i, notes = "Draft number " + i)
+            }
         runBlocking {
-            session.store.change { Book(tasks=tasks, versions=tasks.map {
-                Version(it.copy(notes="Original"),"Edited note")
-            }) }
+            session.store.change {
+                Book(
+                    tasks = tasks,
+                    versions = tasks.map { Version(it.copy(notes = "Original"), "Edited note") },
+                )
+            }
         }
         click("More")
         click("Settings")
         click("Data and recovery")
         click("Earlier versions")
-        val feed=ui.onNode(hasScrollToIndexAction())
+        val feed = ui.onNode(hasScrollToIndexAction())
         feed.performScrollToIndex(700)
         ui.onNodeWithText("Revision 700").assertIsDisplayed()
         click("Revision 700")
@@ -192,7 +225,7 @@ class PlanningFlowTest : WorkspaceFixture() {
         ui.onNodeWithText("Revision 700").assertIsDisplayed()
         ui.onNodeWithText("Revision 0").assertDoesNotExist()
         ui.runOnIdle { session.home(Page.SEARCH) }
-        val field=ui.onNodeWithContentDescription("Search tasks")
+        val field = ui.onNodeWithContentDescription("Search tasks")
         field.performTextInput("Draft number")
         field.performTextReplacement("Revision")
         awaitSearch()

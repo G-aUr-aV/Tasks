@@ -55,36 +55,55 @@ class TodayWidget : AppWidgetProvider() {
             if (ids.isEmpty()) return
             val book = context.store.book.value ?: return
             val date = LocalDate.now(book.prefs.zoneId())
-            val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-                Configuration.UI_MODE_NIGHT_YES
+            val night =
+                context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+                    Configuration.UI_MODE_NIGHT_YES
             val agenda = book.agenda(date, date)
             manager.updateAppWidget(
-                ids, views(context, book.prefs.palette(night, date), book.prefs.scenery, date,
-                    agenda.done.size, agenda.total)
+                ids,
+                views(
+                    context,
+                    book.prefs.palette(night, date),
+                    book.prefs.scenery,
+                    date,
+                    agenda.done.size,
+                    agenda.total,
+                ),
             )
         }
 
         // The painting stays a resource. Only the 84 KiB progress path crosses the
         // launcher boundary as pixels, drawn by the same function as the in-app chart.
         private fun progressPath(palette: Palette, done: Int, total: Int): android.graphics.Bitmap {
-            val strip=ImageBitmap(336,64)
-            CanvasDrawScope().draw(Density(2f),LayoutDirection.Ltr,Canvas(strip),Size(336f,64f)) {
-                translate(left=12f) { drawConstellation(palette,done.toFloat()/total,total) }
+            val strip = ImageBitmap(336, 64)
+            CanvasDrawScope().draw(
+                Density(2f),
+                LayoutDirection.Ltr,
+                Canvas(strip),
+                Size(336f, 64f),
+            ) {
+                translate(left = 12f) { drawConstellation(palette, done.toFloat() / total, total) }
             }
             return strip.asAndroidBitmap()
         }
 
         internal fun views(
-            context: Context, palette: Palette, artwork: Boolean, day: LocalDate,
-            done: Int, total: Int, interactive: Boolean = true
+            context: Context,
+            palette: Palette,
+            artwork: Boolean,
+            day: LocalDate,
+            done: Int,
+            total: Int,
+            interactive: Boolean = true,
         ): RemoteViews {
             fun launch(action: String): PendingIntent {
-                val intent = Intent(context, MainActivity::class.java)
-                    .setAction(action)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                val intent =
+                    Intent(context, MainActivity::class.java)
+                        .setAction(action)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
             }
-            val progress = if (total==0) "No tasks planned" else "$done of $total done"
+            val progress = if (total == 0) "No tasks planned" else "$done of $total done"
             return RemoteViews(context.packageName, R.layout.today_widget).apply {
                 setInt(R.id.widget_canvas, "setBackgroundColor", palette.base.toArgb())
                 setViewVisibility(R.id.widget_scene, if (artwork) View.VISIBLE else View.GONE)
@@ -97,8 +116,9 @@ class TodayWidget : AppWidgetProvider() {
                 setTextColor(R.id.widget_progress, palette.primary.toArgb())
                 setTextViewText(R.id.widget_date, day.label("EEE, d MMM"))
                 setTextViewText(R.id.widget_progress, progress)
-                setViewVisibility(R.id.widget_path, if (total>0) View.VISIBLE else View.GONE)
-                if (total>0) setImageViewBitmap(R.id.widget_path,progressPath(palette,done,total))
+                setViewVisibility(R.id.widget_path, if (total > 0) View.VISIBLE else View.GONE)
+                if (total > 0)
+                    setImageViewBitmap(R.id.widget_path, progressPath(palette, done, total))
                 if (interactive) {
                     setOnClickPendingIntent(R.id.widget_body, launch(OPEN_TODAY))
                     setOnClickPendingIntent(R.id.widget_add, launch(OPEN_CAPTURE))

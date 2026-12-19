@@ -3,7 +3,12 @@ package dev.gaurav.tasks
 import dev.gaurav.tasks.R.drawable as I
 
 // A suggestion is local, visible and changeable. Store a stable key, never a resource id.
-enum class ProjectSymbol(val id: String, val label: String, val icon: Int, vararg val keywords: String) {
+enum class ProjectSymbol(
+    val id: String,
+    val label: String,
+    val icon: Int,
+    vararg val keywords: String,
+) {
     FOLDER("folder", "Folder", I.ic_folder),
     HOUSE("house", "House", I.ic_house, "home", "house", "flat", "garden"),
     LAPTOP("laptop", "Laptop", I.ic_laptop, "website", "code", "tech", "dev"),
@@ -21,7 +26,11 @@ enum class ProjectSymbol(val id: String, val label: String, val icon: Int, varar
 
     companion object {
         fun forProject(project: Project): ProjectSymbol {
-            entries.firstOrNull { it.id == project.symbol }?.let { return it }
+            entries
+                .firstOrNull { it.id == project.symbol }
+                ?.let {
+                    return it
+                }
             val words = project.name.lowercase().split(' ', '-', '_')
             return entries.firstOrNull { symbol -> symbol.keywords.any { it in words } } ?: FOLDER
         }

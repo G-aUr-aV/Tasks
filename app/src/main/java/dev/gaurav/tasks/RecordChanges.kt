@@ -2,21 +2,27 @@ package dev.gaurav.tasks
 
 import kotlinx.serialization.encodeToString
 
-/** Keep the v1 record keys. Compare immutable values before doing any serialization.
- * A task edit touches that task and its bounded history even when other notes are long. */
+/**
+ * Keep the v1 record keys. Compare immutable values before doing any serialization. A task edit
+ * touches that task and its bounded history even when other notes are long.
+ */
 internal class RecordChanges(before: Book, after: Book) {
     val writes = mutableListOf<Record>()
     val removals = mutableListOf<String>()
 
     init {
-        if (before.prefs != after.prefs) writes += Record("prefs", codec.encodeToString(after.prefs))
+        if (before.prefs != after.prefs)
+            writes += Record("prefs", codec.encodeToString(after.prefs))
         diff(before.tasks, after.tasks, "t:", Task::id)
         diff(before.projects, after.projects, "p:", Project::id)
         if (before.versions !== after.versions) history(before.versions, after.versions)
     }
 
     private inline fun <reified T> diff(
-        old: List<T>, new: List<T>, prefix: String, id: (T) -> String
+        old: List<T>,
+        new: List<T>,
+        prefix: String,
+        id: (T) -> String,
     ) {
         if (old === new) return
         val index = old.associateByTo(HashMap(), id)

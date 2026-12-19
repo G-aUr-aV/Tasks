@@ -1,10 +1,10 @@
 package dev.gaurav.tasks
 
 import androidx.annotation.DrawableRes
-import java.time.LocalDate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import dev.gaurav.tasks.R.drawable as Art
+import java.time.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -19,13 +19,14 @@ enum class DisplayMode(val title: String) {
     @SerialName("Dark") DARK("Dark"),
     @SerialName("Pure black") BLACK("Pure black");
 
-    fun isDark(systemDark: Boolean) = when(this) {
-        SYSTEM -> systemDark
-        LIGHT -> false
-        DARK, BLACK -> true
-    }
+    fun isDark(systemDark: Boolean) =
+        when (this) {
+            SYSTEM -> systemDark
+            LIGHT -> false
+            DARK,
+            BLACK -> true
+        }
 }
-
 
 data class Inks(
     val canvas: Int,
@@ -36,7 +37,14 @@ data class Inks(
     val accent: Int,
 )
 
-enum class Effect { STARS, SNOW, FIREFLIES, BUBBLES, PETALS, EMBERS }
+enum class Effect {
+    STARS,
+    SNOW,
+    FIREFLIES,
+    BUBBLES,
+    PETALS,
+    EMBERS,
+}
 
 data class Scene(
     @DrawableRes val day: Int,
@@ -51,25 +59,48 @@ enum class World(
     val light: Inks,
     val dark: Inks,
 ) {
-    SKYWAY("skyway", "Skyway", Scene(Art.sky_day, Art.sky_night),
+    SKYWAY(
+        "skyway",
+        "Skyway",
+        Scene(Art.sky_day, Art.sky_night),
         Inks(0xF5F7FF, 0x142448, 0xFFFFFF, 0x3147AA, 0x27439D, 0x8B4106),
-        Inks(0x101329, 0xF8F8FF, 0x1D2340, 0xFFCA79, 0xADC8FF, 0xC3AAFF)),
-    CHRISTMAS("christmas", "Christmas", Scene(Art.christmas_day, Art.christmas_night, Effect.SNOW),
+        Inks(0x101329, 0xF8F8FF, 0x1D2340, 0xFFCA79, 0xADC8FF, 0xC3AAFF),
+    ),
+    CHRISTMAS(
+        "christmas",
+        "Christmas",
+        Scene(Art.christmas_day, Art.christmas_night, Effect.SNOW),
         Inks(0xF3F9F5, 0x142F30, 0xFFFFFF, 0xA61937, 0x00624D, 0x8F4007),
-        Inks(0x091F22, 0xFFF9EB, 0x143136, 0xFF9C96, 0x7CE5C0, 0xFFCD76)),
-    CANOPY("canopy", "Canopy", Scene(Art.canopy_day, Art.canopy_night, Effect.FIREFLIES),
+        Inks(0x091F22, 0xFFF9EB, 0x143136, 0xFF9C96, 0x7CE5C0, 0xFFCD76),
+    ),
+    CANOPY(
+        "canopy",
+        "Canopy",
+        Scene(Art.canopy_day, Art.canopy_night, Effect.FIREFLIES),
         Inks(0xF7F8E9, 0x20331C, 0xFFFFF9, 0x355F14, 0x8C390F, 0x145E46),
-        Inks(0x0C201C, 0xF5FAE7, 0x18332C, 0xC9EA76, 0xFFB774, 0x93E6C9)),
-    REEF("reef", "Reef", Scene(Art.reef_day, Art.reef_night, Effect.BUBBLES),
+        Inks(0x0C201C, 0xF5FAE7, 0x18332C, 0xC9EA76, 0xFFB774, 0x93E6C9),
+    ),
+    REEF(
+        "reef",
+        "Reef",
+        Scene(Art.reef_day, Art.reef_night, Effect.BUBBLES),
         Inks(0xEFFBFA, 0x042F44, 0xFFFFFF, 0x005D74, 0x135596, 0xA12A32),
-        Inks(0x061D2F, 0xEDFEFF, 0x103247, 0x79EFE0, 0x90CAFF, 0xFFA5A1)),
-    FESTIVAL("festival", "Lanterns", Scene(Art.festival_day, Art.festival_night, Effect.PETALS),
+        Inks(0x061D2F, 0xEDFEFF, 0x103247, 0x79EFE0, 0x90CAFF, 0xFFA5A1),
+    ),
+    FESTIVAL(
+        "festival",
+        "Lanterns",
+        Scene(Art.festival_day, Art.festival_night, Effect.PETALS),
         Inks(0xFFF4FA, 0x381A3E, 0xFFFCFE, 0x9C1658, 0x6F3294, 0x903E0D),
-        Inks(0x220F2C, 0xFFF1FB, 0x391F49, 0xFFACD6, 0xD4B9FF, 0xFFCE84)),
-    DUNES("dunes", "Dunes", Scene(Art.dunes_day, Art.dunes_night, Effect.EMBERS),
+        Inks(0x220F2C, 0xFFF1FB, 0x391F49, 0xFFACD6, 0xD4B9FF, 0xFFCE84),
+    ),
+    DUNES(
+        "dunes",
+        "Dunes",
+        Scene(Art.dunes_day, Art.dunes_night, Effect.EMBERS),
         Inks(0xFFF6E9, 0x412519, 0xFFFDF9, 0x9B3417, 0x824218, 0x00605C),
-        Inks(0x251612, 0xFFF5E3, 0x3C251F, 0xFFAE68, 0xFFD591, 0x82DCCD)),
-    ;
+        Inks(0x251612, 0xFFF5E3, 0x3C251F, 0xFFAE68, 0xFFD591, 0x82DCCD),
+    );
 
     companion object {
         fun resolve(id: String) = entries.firstOrNull { it.id == id } ?: SKYWAY
@@ -85,15 +116,17 @@ fun Preferences.worldOn(day: LocalDate): World {
     return World.entries[index.toInt()]
 }
 
-fun Preferences.chooseWorld(selection: World, today: LocalDate) = copy(
-    world = selection.id,
-    rotationStart = if (rotationStart.isEmpty()) "" else today.toString()
-)
+fun Preferences.chooseWorld(selection: World, today: LocalDate) =
+    copy(
+        world = selection.id,
+        rotationStart = if (rotationStart.isEmpty()) "" else today.toString(),
+    )
 
-fun Preferences.toggleRotation(today: LocalDate) = copy(
-    world = worldOn(today).id,
-    rotationStart = if (rotationStart.isEmpty()) today.toString() else ""
-)
+fun Preferences.toggleRotation(today: LocalDate) =
+    copy(
+        world = worldOn(today).id,
+        rotationStart = if (rotationStart.isEmpty()) today.toString() else "",
+    )
 
 fun Preferences.palette(systemDark: Boolean, day: LocalDate = LocalDate.now(zoneId())): Palette {
     return Palette(worldOn(day), theme.isDark(systemDark), theme == DisplayMode.BLACK)
@@ -104,7 +137,9 @@ private fun rgb(n: Int) = Color(n or 0xff000000.toInt())
 // Only this file chooses colors. Project hues remain recognizable between worlds.
 class Palette(val world: World, val dark: Boolean, val black: Boolean = false) {
     private val values = if (dark) world.dark else world.light
+
     private fun pair(day: Int, night: Int) = rgb(if (dark) night else day)
+
     val art = if (dark) world.scene.night else world.scene.day
     val base = if (black) Color.Black else rgb(values.canvas)
     val ink = rgb(values.ink)
@@ -125,8 +160,13 @@ class Palette(val world: World, val dark: Boolean, val black: Boolean = false) {
     val onDanger = if (dark) rgb(0x400917) else Color.White
     val inverse = lerp(ink, base, .055f)
     val inverseAction = rgb(if (dark) world.light.link else world.dark.link)
-    val projects = listOf(
-        pair(0x914409, 0xFFBF71), pair(0x00614F, 0x78DCC4), pair(0x6341A4, 0xBFA6FF),
-        pair(0xA01D57, 0xFFA8CA), pair(0x135487, 0x85CAFF), pair(0x585E05, 0xCDD87C),
-    )
+    val projects =
+        listOf(
+            pair(0x914409, 0xFFBF71),
+            pair(0x00614F, 0x78DCC4),
+            pair(0x6341A4, 0xBFA6FF),
+            pair(0xA01D57, 0xFFA8CA),
+            pair(0x135487, 0x85CAFF),
+            pair(0x585E05, 0xCDD87C),
+        )
 }
