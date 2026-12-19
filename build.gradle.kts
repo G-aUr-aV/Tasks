@@ -6,7 +6,7 @@ buildscript {
             add("classpath", "com.google.guava:guava:33.8.0-jre") {
                 because("GHSA-xxph-c9ww-hj94")
             }
-            add("classpath", "org.apache.commons:commons-lang3:3.18.0") {
+            add("classpath", "org.apache.commons:commons-lang3:3.22.0") {
                 because("GHSA-j288-q9x7-2f5v")
             }
             add("classpath", "org.bitbucket.b_c:jose4j:0.9.7") {
