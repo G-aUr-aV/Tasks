@@ -1,21 +1,21 @@
-# Tasks · Daylight
+# Tasks · Little Worlds
 
 [![Android checks](https://github.com/G-aUr-aV/Tasks/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/G-aUr-aV/Tasks/actions/workflows/android.yml)
 
-A phone-first Android planner based on [Todo](https://github.com/G-aUr-aV/ToDo) and the [approved Daylight frames](https://www.figma.com/design/wDV3wRSmxRiW2QElcv5Ry5). Built with Kotlin, Jetpack Compose and Room. Requires Android 8.0 or later. The phone owns the list. No Todo account, web server or Google sign-in is required to plan your day.
+Plan a day on Android, see your week and work through one task at a time. Each completed task moves a star across the illustration on Today. Choose a scene, change it daily or hide the artwork to see a longer list.
 
-[Privacy](docs/privacy.md) · [Development](docs/development.md) · [Changelog](docs/Changelog.md) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
+Tasks 2.0 runs on Android 8.0 or later. Your list lives on the phone in Room. You can use every planning feature offline without an account. The Android app and [Todo](https://github.com/G-aUr-aV/ToDo) have separate lists.
 
-## Screenshots
+[Themes](docs/themes.md) · [Design](DESIGN.md) · [Privacy](docs/privacy.md) · [Development](docs/development.md) · [Changelog](docs/Changelog.md) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
 
 <p>
-  <a href="docs/screenshots/today.png"><img src="docs/screenshots/today.png" width="23%" alt="Today with three of ten tasks complete" /></a>
-  <a href="docs/screenshots/detail.png"><img src="docs/screenshots/detail.png" width="23%" alt="Task details with notes and a checklist" /></a>
-  <a href="docs/screenshots/upcoming.png"><img src="docs/screenshots/upcoming.png" width="23%" alt="Upcoming tasks grouped by date" /></a>
-  <a href="docs/screenshots/night.png"><img src="docs/screenshots/night.png" width="23%" alt="Today in the dark theme" /></a>
+  <a href="docs/screenshots/night.png"><img src="docs/screenshots/night.png" width="24%" alt="Skyway at night with three of ten tasks complete" /></a>
+  <a href="docs/screenshots/gallery.png"><img src="docs/screenshots/gallery.png" width="24%" alt="Scene gallery with independent display and rotation settings" /></a>
+  <a href="docs/screenshots/focus.png"><img src="docs/screenshots/focus.png" width="24%" alt="A project task and checklist in Christmas Focus" /></a>
+  <a href="docs/screenshots/planner.png"><img src="docs/screenshots/planner.png" width="24%" alt="Weekly planner with workload and tasks for Monday" /></a>
 </p>
 
-Screenshots use fictional tasks from the Android UI tests.
+Android UI tests supply the fictional tasks. See [Today in daylight](docs/screenshots/today.png), [quick entry](docs/screenshots/suggestion.png), [task details](docs/screenshots/detail.png) and [Upcoming](docs/screenshots/upcoming.png).
 
 ## Install
 
@@ -30,12 +30,17 @@ Debug and personal releases share a package name and use different signing keys.
 
 ## Using Tasks
 
-- Type in Today and press Add or the keyboard action. Choose a project and date first if useful. Tap the title to edit, the coloured circle to complete, and the three dots for actions. A plan controls where an item appears. The deadline stays fixed when the plan moves.
-- In notes, use the checklist button or type `- [ ] A step`. Tap a checkbox to save its state. Bold, italic and web links use basic Markdown. Earlier versions retain up to 30 edits per task.
-- Upcoming groups future plans. Select tasks to reschedule together. A date after a deadline prompts before saving.
-- Search covers titles, labels, notes and projects. Open More for all tasks, Done, Trash, project management and settings.
-- Reminders use local Android notifications. Timing may vary with battery and background restrictions. The default time zone follows the phone.
-- See [verification and recovery](docs/Verification.md) and [design notes](docs/Design.md).
+1. **Capture.** On a fresh install, try a starter checklist or type in the bottom bar. Press Add or the keyboard action to save. A phrase like `tomorrow`, `on Friday` or `in 3 days` at the end offers a date. Type `#Studio` to use an existing project. Tap a suggestion to apply it, or leave the title as written.
+2. **Plan.** Tap the date on Today for the week and month. Upcoming groups work by planned date, falling back to the deadline when no plan is set. Move a selection together. Deadlines stay fixed and the app warns about conflicts.
+3. **Work.** Tap a circle to finish, Undo to bring it back, or Focus to work through a queue. Skip puts an item at the end of this session. Open a title to edit its notes and checklist. Use Add step or write `- [ ] A step`. Recent checklists can be reused in a new task.
+4. **Find and recover.** Search titles, notes, projects and labels. Open More to filter All tasks, reopen something in Done, recover from Trash or manage projects. Edit history keeps up to 30 prior versions per task.
+5. **Set reminders.** Pick a day, a 24-hour time or a preset. Timing depends on Android power management. The planner follows the phone’s time zone unless you choose another.
+
+### Appearance and the launcher
+
+The palette button on Today opens **Appearance**. Choose Skyway, Christmas, Canopy, Reef, Lanterns or Dunes. Choose System, Light, Dark or Pure black separately. **Change scene daily** starts with the current scene. Turn it off to keep the one showing. Adjust text size, switch off artwork or reduce motion independently.
+
+Long-press the launcher icon for **Add a task** and **My week**. In Appearance, open **Today widget** to preview and pin daily counts and quick entry. Some launchers require adding it from the widget picker. The widget omits titles and notes. See [verification and recovery](docs/Verification.md).
 
 ## Optional backup
 

@@ -34,3 +34,7 @@ PRODUCT.md
 keystore.properties
 google-services.json
 Tasks-*.json
+
+# Local direction briefs and reproducible render evidence
+.impeccable/surfaces/
+.impeccable/review/
