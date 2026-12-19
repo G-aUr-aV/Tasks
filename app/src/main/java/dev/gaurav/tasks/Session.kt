@@ -30,11 +30,18 @@ class Session(app:Application): AndroidViewModel(app) {
     var selected by mutableStateOf<Set<String>?>(null)
     val search=TextFieldState()
     val query get()=search.text.toString()
-    var filter by mutableStateOf("All")
+    var filter by mutableStateOf(TaskFilter.ALL)
+    var searchScope by mutableStateOf(SearchScope.ALL)
     var projectId by mutableStateOf("")
     var projectDone by mutableStateOf(false)
     var weekDay by mutableStateOf<LocalDate?>(null)
     var focusQueue by mutableStateOf<List<String>>(emptyList())
+        private set
+    var focusDay by mutableStateOf<LocalDate?>(null)
+        private set
+    fun skip(id: String) {
+        focusQueue = (focusQueue - id) + id
+    }
     private val projectKey get() = "Project:$projectId"
     val contentKey get() = when (page) {
         "Project" -> projectKey
@@ -53,6 +60,7 @@ class Session(app:Application): AndroidViewModel(app) {
         go("Planner")
     }
     fun startFocus(tasks: List<Task>) {
+        focusDay = if(page=="Planner") weekDay else day
         focusQueue = tasks.map { it.id }
         go("Focus")
     }
@@ -154,10 +162,6 @@ class Session(app:Application): AndroidViewModel(app) {
         draft.update(draft.fields.copy(plan = date))
         focusDraft(page)
     }
-    fun putDraftInProject(id: String) {
-        val draft = drafts.getValue(draftKey)
-        draft.update(draft.fields.copy(project = id))
-    }
     fun applyField(t:Task,reason:String,then:()->Unit={}) {
         if(editing) { drafts.getValue(draftKey).update(t);sheet="";then() }
         else {
@@ -238,6 +242,14 @@ class Session(app:Application): AndroidViewModel(app) {
                 then()
             }
         }) { it.put(item) }
+    }
+    fun toggleStep(task: Task, index: Int) {
+        save(rebase=true) { book ->
+            val latest=book.task(task.id) ?: throw StaleData()
+            // Allow rapid taps on different steps, refuse a concurrent rewrite of the note.
+            if (latest.checks().map { it.groupValues[2] } != task.checks().map { it.groupValues[2] }) throw StaleData()
+            book.put(latest.check(index),"Checklist updated")
+        }
     }
     fun toggle(t:Task) {
         val timestamp = now().toInstant().toEpochMilli()

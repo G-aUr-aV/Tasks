@@ -51,15 +51,7 @@ fun Workspace(s: Session, b: Book) {
             Column(Modifier.widthIn(max = 620.dp).fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
                     holder.SaveableStateProvider(s.contentKey) {
-                        if (page == "Today") Today(s, b, today)
-                        else {
-                            val scroll = rememberScrollState()
-                            Column(Modifier.fillMaxSize().verticalScroll(scroll)
-                                .padding(horizontal = if (compact) 12.dp else 16.dp)
-                                .padding(bottom = if (s.notice != null) 86.dp else 32.dp)) {
-                                OtherPage(s, b)
-                            }
-                        }
+                        if (page == "Today") Today(s,b,today) else PageContent(s,b,today)
                     }
                     s.notice?.let { NoticeBar(s, it, Modifier.align(Alignment.BottomCenter)) }
                 }

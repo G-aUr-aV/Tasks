@@ -1,6 +1,7 @@
 package dev.gaurav.tasks
 
 import androidx.compose.foundation.*
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
@@ -120,5 +121,13 @@ import dev.gaurav.tasks.R.drawable as I
         if (back!=null) Hit(I.ic_arrow_left,"Back",c.ink,back)
         Txt(title,if(back==null)37 else 23,700,c.ink,Modifier.padding(start=3.dp).weight(1f).semantics { heading() },lh=if(back==null)45 else 31)
         end()
+    }
+}
+
+@Composable
+fun ProgressRail(fraction: Float, color: Color) {
+    Box(Modifier.fillMaxWidth().height(5.dp).progressSemantics(fraction)
+        .background(c.line,CircleShape)) {
+        Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(color,CircleShape))
     }
 }

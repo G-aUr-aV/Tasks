@@ -142,6 +142,10 @@ private fun ProgressLabel(done: Int, total: Int, onClick: () -> Unit) {
 @Composable
 private fun ProgressText(done: Int, total: Int) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        if(total == 0) {
+            IconPic(I.ic_chart_no_axes_column,17,c.btn)
+            Space(6)
+        }
         Txt(if (total == 0) "My week" else "$done of $total done", 15, 600, c.btn,
             Modifier.semantics { liveRegion = LiveRegionMode.Polite }, lh = 22)
         Space(3)

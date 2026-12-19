@@ -22,6 +22,7 @@ fun Long.stamp(zone: ZoneId) = at(zone).format(DateTimeFormatter.ofPattern("d MM
 fun Long.clock(zone: ZoneId) = at(zone).format(DateTimeFormatter.ofPattern("HH:mm"))
 val checkPattern = Regex("""(?m)^[ \t]*[-*] \[([xX ])] (.+)$""")
 val issuePattern = Regex("""\b[A-Z][A-Z0-9]+-\d+\b""")
+val priorities=listOf("None","Low","Medium","High")
 val intervals = listOf("Never", "Daily", "Weekly", "Monthly", "Yearly")
 
 @Serializable
@@ -139,18 +140,3 @@ fun validTracker(template: String) = runCatching {
     val uri = java.net.URI(template.replace("{key}", "APP-1234"))
     "{key}" in template && uri.scheme=="https" && !uri.host.isNullOrEmpty() && uri.userInfo==null
 }.getOrDefault(false)
-
-
-/** The daily list and drill-down use identical inclusion and ordering rules. */
-data class Agenda(val open: List<Task>, val done: List<Task>) {
-    val total get() = open.size + done.size
-}
-
-fun Book.agenda(date: LocalDate, today: LocalDate): Agenda {
-    val iso = date.toString()
-    val zone = prefs.zoneId()
-    val pending = tasks.filter { t ->
-        if (date == today) t.today(today) else t.open && (t.plan == iso || t.deadline == iso)
-    }.sortedWith(compareByDescending<Task> { it.priority }.thenByDescending { it.created })
-    return Agenda(pending, finished.filter { it.done.at(zone).toLocalDate() == date })
-}

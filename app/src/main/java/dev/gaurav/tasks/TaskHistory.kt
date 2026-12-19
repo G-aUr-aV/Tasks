@@ -1,0 +1,49 @@
+package dev.gaurav.tasks
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import dev.gaurav.tasks.R.drawable as I
+
+@Composable fun TaskHistory(s:Session,b:Book){
+    val t=s.current ?: return
+    if(s.page=="Earlier versions"){
+        Head(s.page,s::back)
+        Txt(t.title,22,600,modifier=Modifier.padding(6.dp)); Gap()
+        val versions=b.versions.filter { it.task.id==t.id }
+        Panel {
+            MenuRow(t.updated.stamp(s.zone),I.ic_history,"Current version"){s.back()}
+            versions.forEach { v ->
+                Line(52)
+                MenuRow(v.task.updated.stamp(s.zone),I.ic_note,"Before · "+v.reason.lowercase()){
+                    s.version=v;s.go("Review changes")
+                }
+            }
+        }
+        if(versions.isEmpty())Hint("When you edit this task, earlier versions will appear here.")
+        return
+    }
+    if(s.page=="Review changes"){
+        val v=s.version?.task?:return
+        Head("Review changes",s::back)
+        Hint(v.updated.stamp(s.zone))
+        Panel {
+            Column(Modifier.padding(18.dp)){
+                Txt(v.title,22,600);Gap(12)
+                Txt(b.project(v.project)?.name?:"No project",15,500,c.mut)
+                Txt("Plan · "+v.plan.dayLabel(s.day),15,500,c.mut)
+                Txt("Deadline · "+v.deadline.dayLabel(s.day),15,500,c.mut)
+                if(v.reminder>0)Txt("Reminder · "+v.reminder.stamp(s.zone),15,500,c.mut)
+                Txt(v.labels.joinToString(" · "),14,500,c.action)
+                Gap(12);Txt(v.notes.ifBlank{"No notes"},15,400)
+            }
+        }
+        Hint("Restore these details and keep the task’s current completion status. The current version will stay in history.")
+        Action("Restore this version"){
+            val restored=v.copy(done=t.done,trash=t.trash)
+            s.save("Earlier version restored",after={s.back();s.back();s.target=restored}){it.put(restored,"Version restored")}
+        }
+        return
+    }
+}

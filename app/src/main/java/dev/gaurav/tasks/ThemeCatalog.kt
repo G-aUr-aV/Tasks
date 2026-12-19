@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.lerp
 import dev.gaurav.tasks.R.drawable as Art
 
 // Persist the ids, never the order. The existing theme field stores the display mode.
+val projectColors = listOf("Amber", "Green", "Purple", "Pink", "Blue", "Olive")
 val displayModes = listOf("System", "Light", "Dark", "Pure black")
 
 data class Inks(

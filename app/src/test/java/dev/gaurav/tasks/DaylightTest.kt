@@ -360,4 +360,103 @@ class DaylightTest {
             image.recycle()
         }
     }
+
+    @Test fun planDateAndPerDayDraftSurviveDetailsAndBack() {
+        fixture()
+        ui.onNodeWithText("Mon, 14 Dec").performClick()
+        ready()
+        ui.onNodeWithText("Planner").assertIsDisplayed()
+        capture("planner")
+        ui.onNodeWithContentDescription("Tuesday 15 December 2026").performClick()
+        ui.onNodeWithContentDescription("Task title").performTextInput("Pick up mail")
+        ui.onNodeWithContentDescription("Wednesday 16 December 2026").performClick()
+        ui.onNodeWithText("Pick up mail").assertDoesNotExist()
+        click("Draft the hero copy for the landing page")
+        ui.onNodeWithContentDescription("Back").performClick()
+        ui.onNodeWithContentDescription("Wednesday 16 December 2026").assertIsSelected()
+        ui.onNodeWithContentDescription("Tuesday 15 December 2026").performClick()
+        ui.onNodeWithText("Pick up mail").assertIsDisplayed()
+        click("Add")
+        Assert.assertEquals("2026-12-15",session.book.tasks.first { it.title=="Pick up mail" }.plan)
+        click("Today")
+        ui.onNodeWithText("Pay electricity bill").assertIsDisplayed()
+    }
+
+    @Test fun focusCanSkipMakeProgressAndUndo() {
+        fixture()
+        ui.runOnIdle { session.preferences { copy(theme="Dark",world="christmas") } }
+        ready()
+        click("Focus")
+        click("Skip")
+        ui.onNodeWithText("Draft the hero copy for the landing page").assertIsDisplayed()
+        click("Write two headline options")
+        ui.onNodeWithText("2 of 3").assertIsDisplayed()
+        capture("focus")
+        click("Complete")
+        ui.onNodeWithText("Review pull request for the pricing table").assertIsDisplayed()
+        click("Undo")
+        ui.onNodeWithText("2 of 3").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Back").performClick()
+        ui.onNodeWithText("2/3").assertIsDisplayed()
+    }
+
+    @Test fun projectFromAPropertySheetRetainsTitleAndUsesChosenIcon() {
+        ready()
+        val name="Holiday"
+        val title="Reserve a train"
+        ui.onNodeWithContentDescription("Task title").performTextInput(title)
+        click("No project")
+        click("New project")
+        ui.onAllNodes(hasSetTextAction())[0].performTextInput(name)
+        ui.onNodeWithContentDescription("Snowflake icon").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("Green").performClick()
+        capture("new-project")
+        ui.onNodeWithText("Create project").performScrollTo().performClick()
+        ready()
+        ui.onNodeWithText(title).assertIsDisplayed()
+        click("Add")
+        val book=runBlocking { Store(ui.activity.application).load() }
+        val p=book.project(book.tasks.single().project)!!
+        Assert.assertEquals(name,p.name)
+        Assert.assertEquals(ProjectSymbol.SNOW,ProjectSymbol.forProject(p))
+        Assert.assertEquals(1,p.color)
+        click("More")
+        click(name)
+        capture("project")
+    }
+
+    @Test fun searchFiltersSurviveReturningFromANote() {
+        fixture()
+        click("Search")
+        click("Notes")
+        ui.onNodeWithContentDescription("Search tasks").performTextInput("headline")
+        capture("search")
+        click("Draft the hero copy for the landing page")
+        ui.onNodeWithContentDescription("Back").performClick()
+        ui.onNodeWithText("Notes").assertIsSelected()
+        ui.onNodeWithText("1 matching note").assertIsDisplayed()
+        click("Done")
+        ui.onNodeWithText("No matches").assertIsDisplayed()
+    }
+
+    @Test fun reminderPresetsAndAddStepAreSaved() {
+        fixture()
+        ui.runOnIdle { session.preferences { copy(theme="Dark",world="reef",notifications=false) } }
+        ready()
+        click("Pay electricity bill")
+        ui.onNodeWithText("Add step").performScrollTo().performClick()
+        ui.onNode(hasSetTextAction()).performTextInput("Find last month’s statement")
+        click("Save step")
+        ui.onNodeWithText("0 of 1").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Task actions").performClick()
+        click("Set reminder")
+        click("In 15 min")
+        capture("time")
+        ui.onNode(hasText("Set reminder") and hasClickAction()).performScrollTo().performClick()
+        ready()
+        val item=runBlocking { Store(ui.activity.application).load() }.tasks.first { it.title=="Pay electricity bill" }
+        Assert.assertEquals(time.plusMinutes(15).toInstant().toEpochMilli(),item.reminder)
+        Assert.assertEquals("- [ ] Find last month’s statement",item.notes)
+        Assert.assertFalse(session.book.prefs.notifications)
+    }
 }

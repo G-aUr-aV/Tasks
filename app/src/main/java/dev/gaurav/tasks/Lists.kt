@@ -97,11 +97,6 @@ private fun OpenDay(s: Session, b: Book, count: Int) {
 }
 
 @Composable
-fun TaskList(s: Session, tasks: List<Task>) {
-    tasks.forEachIndexed { index, task -> key(task.id) { TaskRow(s, task, divider = index > 0) } }
-}
-
-@Composable
 fun TaskRow(s: Session, t: Task, modifier: Modifier = Modifier, divider: Boolean = false) {
     val project = s.book.project(t.project)
     val color = project?.let { c.projects[it.color] } ?: c.action

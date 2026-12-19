@@ -34,7 +34,6 @@ import dev.gaurav.tasks.R.drawable as I
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import android.app.TimePickerDialog
 import android.Manifest
 import android.os.Build
 
@@ -54,8 +53,8 @@ import android.os.Build
                 }
                 Gap(10)
                 when(name){
-                    "Filter tasks" -> Choices(listOf("All","High priority","Has deadline","Overdue","No project","Reminders","Repeating"),s.filter){
-                        s.filter=it;s.sheet=""
+                    "Filter tasks" -> Choices(TaskFilter.entries.map { it.title },s.filter.title){ title ->
+                        s.filter=TaskFilter.entries.single { it.title==title };s.sheet=""
                     }
                     "Checklists" -> ChecklistPicker(s, b)
                     "Discard draft?" -> {
@@ -82,6 +81,7 @@ import android.os.Build
                             MenuRow("Move to Trash",I.ic_trash,danger=true){s.trash(t)}
                         }
                     }
+                    "Add step" -> StepEditor(s,s.fieldTask)
                     "Allow task reminders?" -> NotificationAccess(s)
                     "Choose project","Edit notes","Plan for","Deadline","Priority","Labels","Set reminder","Repeat",
                     "Edit title","Add details","Add a property" -> TaskFields(s,b,s.fieldTask)
@@ -103,7 +103,7 @@ import android.os.Build
             Panel {
                 MenuRow("No project",I.ic_folder,value=if(t.project=="")"✓" else ""){s.applyField(t.copy(project=""),"Project removed")}
                 b.projects.filterNot { it.archived }.forEach { p ->
-                    Line(52);MenuRow(p.name,dot=c.projects[p.color],value=if(t.project==p.id)"✓" else ""){
+                    Line(52);MenuRow(p.name,ProjectSymbol.forProject(p).icon,iconColor=c.projects[p.color],value=if(t.project==p.id)"✓" else ""){
                         s.applyField(t.copy(project=p.id),"Project changed")
                     }
                 }
@@ -207,34 +207,6 @@ import android.os.Build
         due -> "Set deadline for "+date.date().label()
         t==null -> "Move to "+date.date().label()
         else -> "Plan for "+date.dayLabel(s.day) }){commit()}
-}
-@Composable private fun ReminderField(s:Session,t:Task) {
-    val context=LocalContext.current
-    val initial=if(t.reminder>0)t.reminder.at(s.zone) else s.now().plusHours(1).withMinute(0)
-    var date by rememberSaveable {mutableStateOf(if(t.reminder==0L&&t.plan>s.day.toString()) t.plan else initial.toLocalDate().toString())}
-    var time by rememberSaveable {mutableStateOf(initial.toLocalTime().withSecond(0).withNano(0).toString())}
-    var calendar by rememberSaveable {mutableStateOf(false)}
-    val whenMillis=date.date().atTime(LocalTime.parse(time)).atZone(s.zone).toInstant().toEpochMilli()
-    val future=whenMillis>System.currentTimeMillis()
-    Panel {
-        MenuRow("Date",I.ic_calendar_week,value=date.date().label("EEE d MMM")){calendar=!calendar}
-        if(calendar)CalendarGrid(s,date){date=it;calendar=false}
-        Line(52)
-        MenuRow("Time",I.ic_clock,value=time){
-            val value=LocalTime.parse(time)
-            TimePickerDialog(context,{_,h,m->time=LocalTime.of(h,m).toString()},value.hour,value.minute,true).show()
-        }
-        Line(52);MenuRow("Time zone",I.ic_globe,sub=s.zone.id)
-    }
-    Gap()
-    Hint(if(future)"Get a notification on this phone. You can snooze it or mark the task done." else "Choose a future date and time.")
-    Gap()
-    Action("Set reminder",icon=I.ic_bell,enabled=future) {
-        s.applyField(t.copy(reminder=whenMillis),"Reminder changed"){
-            if(!notificationsAllowed(context)) s.sheet="Allow task reminders?"
-        }
-    }
-    if(t.reminder!=0L)Link("Remove reminder"){s.applyField(t.copy(reminder=0),"Reminder removed")}
 }
 @Composable private fun NotificationAccess(s:Session) {
     val context=LocalContext.current
