@@ -68,6 +68,8 @@ fun Appearance(s: Session, b: Book) {
             s.preferences { copy(reduced = !reduced) }
         }
     }
+    Gap(12)
+    HomeScreenPreview(p.scenery,day,plan)
     Gap(20)
     Action("View Today", soft = true) { s.home() }
 }

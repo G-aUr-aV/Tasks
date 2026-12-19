@@ -1,0 +1,4 @@
+<resources>
+    <color name="widgetInk">#F8F8FF</color>
+    <item name="widget_preview" type="drawable">@drawable/sky_night</item>
+</resources>

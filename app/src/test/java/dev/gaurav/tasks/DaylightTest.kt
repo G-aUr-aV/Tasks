@@ -1,5 +1,6 @@
 package dev.gaurav.tasks
 
+import androidx.compose.ui.graphics.toArgb
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.inspector.WindowInspector
@@ -628,5 +629,44 @@ class DaylightTest {
             click("Undo")
             ui.onNodeWithText("3 of 10 done").assertIsDisplayed()
         }
+    }
+
+    @Test fun homeScreenPreviewSharesPaletteAndPublishesCountsOnly() {
+        fixture()
+        ui.runOnIdle { session.preferences { copy(world="christmas",theme="Dark") } }
+        ready()
+        ui.onNodeWithContentDescription("Appearance").performClick()
+        ui.onNodeWithText("Today widget").performScrollTo().performClick()
+        ready()
+        ui.onNodeWithText("Add widget").assertIsDisplayed()
+        capture("widget")
+        click("Close")
+        ui.runOnIdle {
+            val app=ui.activity
+            val parent=android.widget.FrameLayout(app)
+            for (world in World.entries) for (dark in listOf(false,true)) {
+                val palette=Palette(world,dark)
+                val views=TodayWidget.views(app,palette,true,time.toLocalDate(),3,10)
+                val layout=views.apply(app,parent)
+                val progress=layout.findViewById<android.widget.TextView>(R.id.widget_progress)
+                val title=layout.findViewById<android.widget.TextView>(R.id.widget_title)
+                val date=layout.findViewById<android.widget.TextView>(R.id.widget_date)
+                Assert.assertEquals("Today",title.text.toString())
+                Assert.assertEquals("Mon, 14 Dec",date.text.toString())
+                Assert.assertEquals("3 of 10 done",progress.text.toString())
+                Assert.assertEquals(palette.btn.toArgb(),progress.currentTextColor)
+                Assert.assertEquals(palette.ink.toArgb(),title.currentTextColor)
+                Assert.assertTrue(layout.hasOnClickListeners())
+                Assert.assertTrue(layout.findViewById<android.view.View>(R.id.widget_add).hasOnClickListeners())
+                val next=TodayWidget.views(app,palette,false,time.toLocalDate().plusDays(1),0,0)
+                next.reapply(app,layout)
+                Assert.assertEquals("Tue, 15 Dec",date.text.toString())
+                Assert.assertEquals("No tasks planned",progress.text.toString())
+                Assert.assertEquals(android.view.View.GONE,layout.findViewById<android.view.View>(R.id.widget_scene).visibility)
+            }
+        }
+        ui.runOnIdle { session.open(OPEN_TODAY,null) }
+        ready()
+        ui.onNodeWithContentDescription("Complete Pay electricity bill").assertIsDisplayed()
     }
 }

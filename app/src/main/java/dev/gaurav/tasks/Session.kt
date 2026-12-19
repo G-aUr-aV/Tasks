@@ -100,8 +100,9 @@ class Session(app:Application): AndroidViewModel(app) {
     fun open(action: String?, id: String?) {
         val route: () -> Unit = {
             when {
-                action == "dev.gaurav.tasks.CAPTURE" -> { home(); focusDraft("Today") }
-                action == "dev.gaurav.tasks.PLAN" -> { home(); openWeek(day) }
+                action == OPEN_TODAY -> home()
+                action == OPEN_CAPTURE -> { home(); focusDraft("Today") }
+                action == OPEN_WEEK -> { home(); openWeek(day) }
                 id != null -> book.task(id)?.takeIf { it.trash == 0L }?.let { home(); details(it) }
             }
         }

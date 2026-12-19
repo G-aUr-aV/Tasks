@@ -1,0 +1,114 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_body"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    style="@style/WidgetFrame">
+
+    <FrameLayout
+        android:id="@+id/widget_canvas"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/launchSurface">
+        <ImageView
+            android:id="@+id/widget_scene"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            android:src="@drawable/widget_preview" />
+        <ImageView
+            android:id="@+id/widget_shade"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="fitXY"
+            android:src="@drawable/widget_shade"
+            android:tint="@color/launchSurface" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:baselineAligned="false"
+        android:paddingStart="16dp"
+        android:paddingEnd="8dp">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/widget_title"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="16sp"
+                android:autoSizeMaxTextSize="25sp"
+                android:autoSizeStepGranularity="1sp"
+                android:gravity="center_vertical"
+                android:fontFamily="@font/geist700"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="@string/widget_today"
+                android:textColor="@color/widgetInk"
+                android:textSize="25sp" />
+            <TextView
+                android:id="@+id/widget_date"
+                android:layout_width="match_parent"
+                android:layout_height="20dp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="11sp"
+                android:autoSizeMaxTextSize="14sp"
+                android:autoSizeStepGranularity="1sp"
+                android:gravity="center_vertical"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/geist500"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/widgetInk"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/widget_progress"
+                android:layout_width="match_parent"
+                android:layout_height="22dp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="11sp"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeStepGranularity="1sp"
+                android:gravity="center_vertical"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/geist700"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="@string/widget_sample"
+                android:textColor="@color/launchAccent"
+                android:textSize="15sp" />
+        </LinearLayout>
+        <FrameLayout
+            android:id="@+id/widget_add"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_gravity="bottom"
+            android:layout_marginBottom="6dp"
+            android:contentDescription="@string/capture_shortcut">
+            <ImageView
+                android:id="@+id/widget_circle"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/widget_circle"
+                android:tint="@color/launchAccent" />
+            <ImageView
+                android:id="@+id/widget_plus"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_plus"
+                android:tint="@color/launchSurface" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

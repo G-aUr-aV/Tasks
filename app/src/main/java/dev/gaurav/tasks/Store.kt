@@ -89,6 +89,9 @@ class Store(private val context: Context) {
                         db.records().write(new.filter { old[it.key]!=it.value }.map { Record(it.key,it.value) })
                     }
                     _book.value=after
+                    if (before.tasks != after.tasks || before.prefs != after.prefs) {
+                        runCatching { TodayWidget.refresh(context) }
+                    }
                     if (!prefsOnly || before.prefs.notifications != after.prefs.notifications)
                         runCatching { Alerts.update(context,before,after) }
                     if(before.tasks!=after.tasks || before.prefs.zone!=after.prefs.zone)

@@ -1,0 +1,11 @@
+<resources>
+    <style name="WidgetFrame">
+        <item name="android:background">@drawable/widget_outline</item>
+    </style>
+    <string name="widget_today">Today</string>
+    <string name="widget_name">Tasks · Today</string>
+    <string name="widget_description">See today’s progress and add a task. Titles and notes stay private.</string>
+    <string name="widget_sample">Daily progress</string>
+    <color name="widgetInk">#142448</color>
+    <item name="widget_preview" type="drawable">@drawable/sky_day</item>
+</resources>

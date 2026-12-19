@@ -29,6 +29,9 @@ fun Workspace(s: Session, b: Book, today: java.time.LocalDate) {
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) { runCatching { Alerts.update(context, null, s.store.load()) } }
     }
+    LaunchedEffect(today, c.dark) {
+        withContext(Dispatchers.IO) { runCatching { TodayWidget.refresh(context) } }
+    }
     val page = s.page
     val dock = (page in tabs || page == Page.ALL_TASKS) && s.selected == null
     val ime = WindowInsets.ime.getBottom(LocalDensity.current) > 0

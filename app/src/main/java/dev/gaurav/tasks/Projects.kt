@@ -58,8 +58,7 @@ private fun AppearanceBanner(s: Session, prefs: Preferences) {
     Box(Modifier.fillMaxWidth().heightIn(min=104.dp).clip(RoundedCornerShape(20.dp)).background(c.panel)
         .clickable(role = Role.Button) { s.go(Page.APPEARANCE) }) {
         if (prefs.scenery && !compact) {
-            Image(androidx.compose.ui.res.painterResource(c.art),null,Modifier.matchParentSize(),
-                alignment=Alignment.CenterEnd,contentScale=androidx.compose.ui.layout.ContentScale.FillHeight)
+            SceneImage(c.art,Modifier.matchParentSize(),androidx.compose.ui.layout.ContentScale.FillHeight)
             Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
                 .42f to c.panel,.66f to androidx.compose.ui.graphics.Color.Transparent)))
         }
