@@ -76,7 +76,8 @@ private fun FocusHeader(prefs: Preferences, remaining: Int, date: String) {
     val scene=prefs.scenery && !compact
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.panel)
         .then(if(scene)Modifier.aspectRatio(SCENE_ASPECT) else Modifier)) {
-        if(scene) Panorama(c,Modifier.matchParentSize())
+        if(scene) Panorama(c, Modifier.matchParentSize(),
+            labelSpace(androidx.compose.ui.platform.LocalDensity.current.fontScale, remaining.toString().length * 2))
         Column(Modifier.align(Alignment.CenterStart).padding(18.dp)) {
             Meta(I.ic_focus,date,c.ink)
             Gap(6)

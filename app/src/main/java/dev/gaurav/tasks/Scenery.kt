@@ -20,21 +20,39 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.gaurav.tasks.R.drawable as I
 import java.time.LocalDate
 import kotlin.math.*
 
+// Reserve enough space for a wide date and a normal count. Longer counts and
+// accessibility text extend the scrim without tinting the rest of the painting.
+internal fun labelSpace(scale: Float, digits: Int = 4): Dp =
+    ((150f + 10f * (digits - 4).coerceAtLeast(0)) * scale.coerceAtLeast(1f)).dp
+
 @Composable
-fun Panorama(palette: Palette, modifier: Modifier = Modifier) {
-    Box(modifier.background(palette.base)) {
+fun Panorama(palette: Palette, modifier: Modifier = Modifier, textWidth: Dp = 0.dp) {
+    val base = palette.base
+    val shade = if (textWidth > 0.dp) {
+        val edge = with(LocalDensity.current) { textWidth.toPx() }
+        Brush.horizontalGradient(
+            0f to base.copy(if (palette.dark) .72f else .87f),
+            .35f to base.copy(if (palette.dark) .52f else .65f),
+            1f to base.copy(0f),
+            startX = edge, endX = edge * 1.5f
+        )
+    } else {
+        Brush.horizontalGradient(
+            0f to base.copy(alpha = if (palette.dark) .48f else .65f),
+            .32f to base.copy(alpha = .36f), .58f to base.copy(0f)
+        )
+    }
+    Box(modifier.background(base)) {
         SceneImage(palette.art, Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-            0f to Color.Transparent, .66f to Color.Transparent, 1f to palette.base
-        )).background(Brush.horizontalGradient(
-            0f to palette.base.copy(alpha = if (palette.dark) .48f else .65f),
-            .32f to palette.base.copy(alpha = .36f), .58f to Color.Transparent
-        )))
+            0f to base.copy(0f), .66f to base.copy(0f), 1f to base
+        )).background(shade))
     }
 }
 
@@ -81,12 +99,8 @@ fun DayHead(
                             0f to palette.base, .3f to Color.Transparent
                         )))
                     }
-                } else Panorama(palette, Modifier.matchParentSize())
-                if (tight || textScale > 1.05f) {
-                    Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
-                        .24f to palette.base.copy(.82f), .66f to Color.Transparent
-                    )))
-                }
+                } else Panorama(palette, Modifier.matchParentSize(),
+                    labelSpace(textScale, done.toString().length + total.toString().length))
                 if (!reduced) SceneEffect(palette, Modifier.matchParentSize()) { progress.value }
             }
             Column(
