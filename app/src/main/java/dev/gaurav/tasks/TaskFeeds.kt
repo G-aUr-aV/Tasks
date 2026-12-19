@@ -19,8 +19,8 @@ import java.time.LocalDate
 
 /** One scroll owner per list. Headers can stay reachable with hundreds of tasks. */
 @Composable
-fun Feed(s: Session, content: LazyListScope.() -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = if (s.notice == null) 32.dp else 90.dp), content = content)
+fun Feed(content: LazyListScope.() -> Unit) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), content = content)
 }
 
 fun LazyListScope.taskItems(s: Session, list: List<Task>) {
@@ -46,7 +46,7 @@ fun Upcoming(s: Session, b: Book, today: LocalDate) {
             Action("Move " + quantity(selected.size),Modifier,enabled=selected.isNotEmpty()) { s.sheet=Sheet.MOVE_TASKS }
         }
     }
-    Feed(s) {
+    Feed {
         item("week") {
             if (selected == null) {
                 Section("Next 7 days",if (groups.isNotEmpty()) "Select tasks" else null) { s.selected=emptySet() }
@@ -80,7 +80,7 @@ fun AllTasks(s: Session, b: Book, today: LocalDate) {
     }
     if (filter != TaskFilter.ALL) Section(filter.title,"Clear filter") { s.filter=TaskFilter.ALL }
     key(filter) {
-        Feed(s) {
+        Feed {
             if (groups.isEmpty()) item {
                 Empty(if (filter == TaskFilter.ALL) "No open tasks" else "No matches",
                     "Add a task below or check Done for completed tasks.",I.ic_list_check)
@@ -130,7 +130,7 @@ fun Search(s: Session, b: Book) {
         }
     }
     key(query,scope) {
-        Feed(s) {
+        Feed {
             if (results.titles.isNotEmpty()) {
                 item("titles") { Section(if(query.isEmpty() && scope==SearchScope.ALL)"Recently updated" else quantity(results.titles.size)) }
                 taskItems(s,results.titles)
@@ -166,7 +166,7 @@ fun Done(s: Session, b: Book, today: LocalDate) {
     val zone=s.zone
     val groups=remember(b.tasks,zone) { b.finished.groupBy { it.done.at(zone).toLocalDate() } }
     Head("Done",s::back)
-    Feed(s) {
+    Feed {
         if (groups.isEmpty()) item { Empty("No completed tasks","Tap a task’s circle to mark it done.",I.ic_circle_check) }
         groups.forEach { (day,list) ->
             item("group:$day") {
@@ -182,7 +182,7 @@ fun Done(s: Session, b: Book, today: LocalDate) {
 fun Trash(s: Session, b: Book) {
     val removed=remember(b.tasks) { b.removed }
     Head("Trash",s::back)
-    Feed(s) {
+    Feed {
         if (removed.isEmpty()) item { Empty("Trash is empty","Tasks you remove appear here.",I.ic_trash) }
         items(removed, key={ it.id }) { task ->
             Panel(Modifier.padding(bottom=12.dp)) {

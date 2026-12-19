@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import dev.gaurav.tasks.R.drawable as I
@@ -53,9 +54,12 @@ fun DayHead(
     // Reserve clear space for large type instead of painting it across the subject.
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val tight = maxWidth < 360.dp || textScale > 1.2f
-        val scenery = prefs.scenery && textScale <= 1.45f
-        val height = if (scenery) (maxWidth / SCENE_ASPECT).coerceIn(156.dp, 258.dp) else 108.dp
-        val short = !scenery || tight
+        val window = LocalWindowInfo.current.containerSize
+        val landscape = window.height < with(LocalDensity.current) { 470.dp.roundToPx() }
+        val insetArt = landscape && maxWidth >= 490.dp && textScale <= 1.18f
+        val scenery = prefs.scenery && textScale <= 1.45f && (!landscape || insetArt)
+        val height = if (scenery && !landscape) (maxWidth / SCENE_ASPECT).coerceIn(156.dp, 258.dp) else 108.dp
+        val short = !scenery || tight || landscape
         val progress = remember(day) { Animatable(1f) }
         var lastDone by remember(day) { mutableIntStateOf(done) }
         var lastArt by remember(day) { mutableIntStateOf(palette.art) }
@@ -70,7 +74,14 @@ fun DayHead(
         }
         Box(Modifier.fillMaxWidth().heightIn(min = height)) {
             if (scenery) {
-                Panorama(palette, Modifier.matchParentSize())
+                if (insetArt) {
+                    Box(Modifier.align(Alignment.CenterEnd).size(226.dp,108.dp)) {
+                        Panorama(palette, Modifier.matchParentSize())
+                        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
+                            0f to palette.base, .3f to Color.Transparent
+                        )))
+                    }
+                } else Panorama(palette, Modifier.matchParentSize())
                 if (tight || textScale > 1.05f) {
                     Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
                         .24f to palette.base.copy(.82f), .66f to Color.Transparent
@@ -82,8 +93,8 @@ fun DayHead(
                 Modifier.padding(start = if (tight) 16.dp else 22.dp, end = 12.dp)
                     .align(Alignment.CenterStart)
             ) {
-                if (!scenery && textScale < 1.4f) {
-                    Row(Modifier.fillMaxWidth().padding(end = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                if ((!scenery || landscape) && textScale < 1.4f) {
+                    Row(Modifier.fillMaxWidth().padding(end = if (scenery && insetArt) 205.dp else 52.dp), verticalAlignment = Alignment.CenterVertically) {
                         Txt("Today", 32, 700, modifier = Modifier.weight(1f).semantics { heading() })
                         ProgressLabel(done, total, onProgress)
                     }

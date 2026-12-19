@@ -20,6 +20,7 @@ fun ColumnScope.Details(s:Session,b:Book) {
     val task=s.current
     if (task==null) {
         Head("Task unavailable",s::back)
+        NoticeBar(s)
         Hint("Return to the list to see the latest changes.")
         return
     }
@@ -58,14 +59,22 @@ fun ColumnScope.Details(s:Session,b:Book) {
                 s.go(Page.EARLIER_VERSIONS)
             }
         }
-        Gap(if(s.notice==null)24 else 108)
+        Gap(24)
     }
+    NoticeBar(s)
     Row(Modifier.fillMaxWidth().padding(vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
-        Dot(c.success,8)
-        Space()
-        Txt(if(s.busy)"Saving…" else "Saved",14,500,c.mut,Modifier.weight(1f))
-        Space(12)
-        Action(if(task.done==0L)"Complete" else "Reopen",Modifier.weight(1.7f),icon=I.ic_check) { s.toggle(task) }
+        if (!compact) {
+            Dot(c.success,8)
+            Space()
+            Txt(if(s.busy)"Saving…" else "Saved",14,500,c.mut,Modifier.weight(1f))
+            Space(12)
+        }
+        val label = when {
+            compact && s.busy -> "Saving…"
+            task.done == 0L -> "Complete"
+            else -> "Reopen"
+        }
+        Action(label,Modifier.weight(1.7f),icon=I.ic_check, enabled=!s.busy) { s.toggle(task) }
     }
 }
 

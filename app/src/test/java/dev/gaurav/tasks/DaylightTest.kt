@@ -537,4 +537,96 @@ class DaylightTest {
         Assert.assertEquals(expected,saved.prefs)
         Assert.assertEquals(initial.tasks.map { it.id }.toSet(),saved.tasks.map { it.id }.toSet())
     }
+
+    @Test @Config(qualifiers="en-rUS-w800dp-h1080dp-notnight-mdpi")
+    fun tabletHasASideRailAndOneEditor() {
+        fixture()
+        ui.runOnIdle { session.preferences { copy(world="reef",theme="Dark") } }
+        ready()
+        ui.onNodeWithContentDescription("Task title").assertIsDisplayed()
+        ui.onNodeWithText("Upcoming").assertIsDisplayed()
+        capture("tablet")
+        click("Upcoming")
+        capture("tablet-upcoming")
+        ui.onNodeWithContentDescription("Open planner").performClick()
+        ready()
+        ui.onNodeWithContentDescription("Show month").performClick()
+        ready()
+        capture("tablet-month")
+    }
+
+    @Test @Config(qualifiers="en-rUS-w780dp-h360dp-land-notnight-mdpi")
+    fun shortScreenStillCapturesAndCompletes() {
+        fixture()
+        val title = ui.onNodeWithContentDescription("Task title")
+        title.assertIsDisplayed().performTextInput("Pick up flowers")
+        click("Add")
+        Assert.assertTrue(session.book.open.any { it.title=="Pick up flowers" })
+        capture("landscape")
+        ui.onNodeWithContentDescription("Complete Pick up flowers").performScrollTo().performClick()
+        ready()
+        Assert.assertTrue(session.book.finished.any { it.title=="Pick up flowers" })
+    }
+
+    @Test @Config(qualifiers="en-rUS-w320dp-h640dp-notnight-mdpi")
+    fun doubleSizeTextAndLongTitles() {
+        fixture()
+        val old = org.robolectric.RuntimeEnvironment.getFontScale()
+        try {
+            ui.runOnIdle { org.robolectric.RuntimeEnvironment.setFontScale(2f) }
+            ui.activityRule.scenario.recreate()
+            ready()
+            capture("double")
+            ui.onNodeWithContentDescription("Complete Pay electricity bill").assertIsDisplayed()
+            ui.onNodeWithContentDescription("Choose plan date").performClick()
+            ready()
+            capture("double-month")
+            ui.onNodeWithContentDescription("Close").performClick()
+            ready()
+            val field=ui.onNodeWithContentDescription("Task title")
+            field.performTextInput("Review the family holiday booking and arrange a shuttle from the station")
+            capture("double-capture")
+            click("Add")
+            val item=session.book.open.single { it.title.startsWith("Review the family") }
+            ui.onNodeWithText(item.title).performScrollTo().performClick()
+            ready()
+            capture("double-detail")
+            ui.onNodeWithText("Complete").assertIsDisplayed()
+        } finally {
+            ui.runOnIdle { org.robolectric.RuntimeEnvironment.setFontScale(old) }
+        }
+    }
+
+    @Test fun completionMotionSettlesAndHonorsReducedMotion() {
+        fixture()
+        val frames = System.getenv("TASKS_CAPTURE_MOTION") == "1"
+        for (reduced in listOf(false, true)) {
+            ui.runOnIdle { session.preferences { copy(theme="Dark",reduced=reduced) } }
+            ready()
+            val folder=if(reduced)"reduced" else "motion"
+            capture("$folder/start")
+            val node=ui.onNodeWithContentDescription("Complete Pay electricity bill")
+            ui.mainClock.autoAdvance=false
+            try {
+                node.performClick()
+                ui.waitUntil(20_000) { session.book.finished.size == 4 && !session.busy }
+                ui.mainClock.advanceTimeByFrame()
+                ui.mainClock.advanceTimeByFrame()
+                if (frames && !reduced) {
+                    repeat(38) { n ->
+                        capture("$folder/" + n.toString().padStart(2,'0'))
+                        ui.mainClock.advanceTimeBy(32)
+                    }
+                } else {
+                    ui.mainClock.advanceTimeBy(304)
+                    capture("$folder/peak")
+                }
+                ui.mainClock.advanceTimeBy(1500)
+                capture("$folder/end")
+                ui.onNodeWithText("4 of 10 done").assertIsDisplayed()
+            } finally { ui.mainClock.autoAdvance=true }
+            click("Undo")
+            ui.onNodeWithText("3 of 10 done").assertIsDisplayed()
+        }
+    }
 }

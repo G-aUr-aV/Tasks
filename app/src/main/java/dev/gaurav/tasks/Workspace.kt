@@ -36,7 +36,7 @@ fun Workspace(s: Session, b: Book, today: java.time.LocalDate) {
     LaunchedEffect(page, s.sheet) { if (s.sheet != Sheet.NONE) fm.clearFocus() }
     BackHandler(s.pages.size > 1 || page != Page.TODAY || s.selected != null) { s.back() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val rail = maxWidth >= 680.dp && maxHeight >= 380.dp
+        val rail = maxWidth >= 600.dp && maxHeight >= 260.dp
         val small = maxHeight < 430.dp
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center) {
             if (rail && dock) Dock(s, rail = true)
@@ -45,8 +45,9 @@ fun Workspace(s: Session, b: Book, today: java.time.LocalDate) {
                     holder.SaveableStateProvider(s.contentKey) {
                         PageContent(s,b,today)
                     }
-                    s.notice?.let { NoticeBar(s, it, Modifier.align(Alignment.BottomCenter)) }
                 }
+                // Give the notice its own space. Keep rapid actions in Focus anchored below it.
+                if (page != Page.FOCUS && page != Page.TASK_DETAILS) NoticeBar(s)
                 s.captureKey?.let { key ->
                     key(key) {
                         Box(Modifier.padding(horizontal = if (compact) 10.dp else 16.dp, vertical = if (small) 4.dp else 10.dp)) {
@@ -74,7 +75,8 @@ fun Workspace(s: Session, b: Book, today: java.time.LocalDate) {
 }
 
 @Composable
-private fun NoticeBar(s: Session, notice: Notice, modifier: Modifier) {
+internal fun NoticeBar(s: Session) {
+    val notice = s.notice ?: return
     val accessibility = LocalAccessibilityManager.current
     LaunchedEffect(notice) {
         val duration = if (notice.click == null) 2500L else 6000L
@@ -82,7 +84,7 @@ private fun NoticeBar(s: Session, notice: Notice, modifier: Modifier) {
             containsText = true, containsControls = notice.click != null) ?: duration)
         if (s.notice === notice) s.notice = null
     }
-    Row(modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()
+    Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()
         .background(c.inverse, RoundedCornerShape(16.dp))
         .padding(start = 16.dp, end = 10.dp, top = 4.dp, bottom = 4.dp)
         .heightIn(min = 48.dp).semantics { liveRegion = LiveRegionMode.Polite },

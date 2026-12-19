@@ -25,22 +25,22 @@ fun PageContent(s: Session,b: Book,today: LocalDate) {
             Page.TRASH -> Trash(s,b)
             Page.PROJECT -> ProjectPage(s,b)
             Page.PROJECTS, Page.ARCHIVED_PROJECTS -> ProjectDirectory(s,b,s.page == Page.ARCHIVED_PROJECTS)
-            Page.MORE -> ScrollingPage(s) { More(s,b) }
-            Page.NEW_PROJECT, Page.EDIT_PROJECT -> ScrollingPage(s) { ProjectEditor(s,b) }
-            Page.EARLIER_VERSIONS, Page.REVIEW_CHANGES -> ScrollingPage(s) { TaskHistory(s,b) }
+            Page.MORE -> ScrollingPage { More(s,b) }
+            Page.NEW_PROJECT, Page.EDIT_PROJECT -> ScrollingPage { ProjectEditor(s,b) }
+            Page.EARLIER_VERSIONS, Page.REVIEW_CHANGES -> ScrollingPage { TaskHistory(s,b) }
             Page.SETTINGS, Page.APPEARANCE, Page.PLANNING, Page.REMINDERS, Page.ISSUE_LINKS ->
-                ScrollingPage(s) { Settings(s,b) }
-            Page.GOOGLE_CALENDAR -> ScrollingPage(s) { CalendarScreen(s,b) }
+                ScrollingPage { Settings(s,b) }
+            Page.GOOGLE_CALENDAR -> ScrollingPage { CalendarScreen(s,b) }
             Page.GOOGLE_DRIVE_BACKUP, Page.BACKUP_PASSWORD, Page.BACKUP_OPTIONS, Page.DATA_AND_RECOVERY,
             Page.LOCAL_BACKUPS, Page.VERSION_HISTORY, Page.SAVE_BACKUP_FILE, Page.EXPORT_AS_JSON,
             Page.RESTORE_A_BACKUP, Page.UNLOCK_BACKUP, Page.REVIEW_RESTORE, Page.CONNECT_GOOGLE_DRIVE,
-            Page.FIND_YOUR_BACKUPS -> ScrollingPage(s) { DataPages(s,b) }
+            Page.FIND_YOUR_BACKUPS -> ScrollingPage { DataPages(s,b) }
         }
     }
 }
 
 @Composable
-private fun ScrollingPage(s:Session, content: @Composable () -> Unit) {
+private fun ScrollingPage(content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-        .padding(bottom=if(s.notice!=null)86.dp else 32.dp)) { content() }
+        .padding(bottom=32.dp)) { content() }
 }

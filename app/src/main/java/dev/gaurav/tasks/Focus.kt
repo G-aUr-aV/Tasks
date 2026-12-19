@@ -23,11 +23,12 @@ fun ColumnScope.Focus(s: Session,b: Book) {
         if(task!=null) Hit(I.ic_dots,"Task actions") { s.props(task,Sheet.TASK_ACTIONS) }
     }
     if(task==null) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
             if(b.prefs.scenery) Panorama(c,Modifier.fillMaxWidth().aspectRatio(SCENE_ASPECT).clip(RoundedCornerShape(20.dp)))
             Empty("All caught up","There’s nothing left in this session.",I.ic_circle_check,"Back to my list",s::back)
-            Gap(96)
+            Gap(24)
         }
+        NoticeBar(s)
         return
     }
     key(task.id) {
@@ -57,14 +58,15 @@ fun ColumnScope.Focus(s: Session,b: Book) {
             }
             Gap(8)
             TaskNotes(s,task)
-            Gap(if(s.notice==null)16 else 92)
+            Gap(16)
         }
+        NoticeBar(s)
         Row(Modifier.fillMaxWidth().padding(vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
             if (queue.size>1) {
                 Action("Skip",Modifier.weight(1f),soft=true) { s.skip(task.id) }
                 Space(12)
             }
-            Action("Complete",Modifier.weight(1.8f),icon=I.ic_check, enabled=!s.busy) { s.toggle(task) }
+            Action("Complete",Modifier.weight(1.8f),icon=if(compact)null else I.ic_check, enabled=!s.busy) { s.toggle(task) }
         }
     }
 }

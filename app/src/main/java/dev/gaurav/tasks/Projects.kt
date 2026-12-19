@@ -90,7 +90,7 @@ fun ProjectDirectory(s: Session,b: Book, archived: Boolean) {
     Head(s.page.title,s::back) {
         if (!archived) Hit(I.ic_plus,"New project",c.action,s::newProject)
     }
-    Feed(s) {
+    Feed {
         if (archived && projects.isEmpty()) item {
             Empty("No archived projects","Projects you archive will appear here.",I.ic_archive)
         }
@@ -128,7 +128,7 @@ fun ProjectPage(s: Session,b: Book) {
     val color = c.projects[project.color]
     Head("Project",s::back) { Hit(I.ic_dots,"Edit project") { s.projectDraft=project; s.go(Page.EDIT_PROJECT) } }
     key(s.projectDone) {
-        Feed(s) {
+        Feed {
             item("heading") {
                 Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
                     Box(Modifier.size(54.dp).background(color.copy(.14f),RoundedCornerShape(18.dp)), Alignment.Center) {

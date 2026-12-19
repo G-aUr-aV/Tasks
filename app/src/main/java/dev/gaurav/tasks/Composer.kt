@@ -81,7 +81,7 @@ fun Composer(s: Session, key: String) {
                 ),
                 onKeyboardAction = { submit() },
                 decorator = { inner ->
-                    Box(Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
+                    Box(Modifier.padding(top = 10.dp, bottom = 10.dp, end = 8.dp), contentAlignment = Alignment.CenterStart) {
                         if (task.title.isEmpty()) Txt("Add a task…", 16, 500, c.mut, lines = 1)
                         inner()
                     }

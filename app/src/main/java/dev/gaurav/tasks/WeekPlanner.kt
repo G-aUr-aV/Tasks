@@ -33,7 +33,7 @@ fun WeekPlanner(s: Session, b: Book, today: LocalDate) {
             if (showCalendar) "Show week" else "Show month",c.action) { showCalendar = !showCalendar }
     }
     key(day,showCalendar) {
-        Feed(s) {
+        Feed {
             item("dates") {
                 if (showCalendar) CalendarGrid(s,day.toString()) { select(it.date()) }
                 else {
