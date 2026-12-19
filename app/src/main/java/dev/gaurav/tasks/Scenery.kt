@@ -169,7 +169,10 @@ private fun Constellation(done: Int, total: Int, reduced: Boolean) {
         done.toFloat() / total, if (reduced) snap() else tween(440, easing = FastOutSlowInEasing),
         label = "Completed fraction"
     )
-    Canvas(Modifier.size(156.dp, 32.dp)) {
+    Canvas(Modifier.size(156.dp, 32.dp)) { drawConstellation(palette, fraction, total) }
+}
+
+internal fun DrawScope.drawConstellation(palette: Palette, fraction: Float, total: Int) {
         val count = total.coerceIn(6, 10)
         val levels = floatArrayOf(14f,11f,16f,12f,8f,11f,6f,10f,6f,3f)
         val points = List(count) { i ->
@@ -188,7 +191,6 @@ private fun Constellation(done: Int, total: Int, reduced: Boolean) {
             else drawCircle(palette.mut, 2.2.dp.toPx(), p)
         }
         if (fraction > 0f) star(head, 9.dp.toPx(), palette.btn)
-    }
 }
 
 private fun DrawScope.star(p: Offset, r: Float, color: Color) {

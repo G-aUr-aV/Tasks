@@ -114,11 +114,16 @@ class AppearanceTest : WorkspaceFixture() {
 
     @Test fun completionMotionSettlesAndHonorsReducedMotion() {
         fixture()
-        val frames = System.getenv("TASKS_CAPTURE_MOTION") == "1"
-        for (reduced in listOf(false, true)) {
-            ui.runOnIdle { session.preferences { copy(theme="Dark",reduced=reduced) } }
+        val export = System.getenv("TASKS_CAPTURE_MOTION") == "1"
+        val prefs = session.book.prefs
+        val base = prefs.copy(theme="Dark")
+        val samples = if (export) World.entries.flatMap { world ->
+            listOf("Dark","Light").map { prefs.copy(world = world.id,theme = it) }
+        } else listOf(base)
+        for (sample in samples + base.copy(reduced=true)) {
+            ui.runOnIdle { session.preferences { sample } }
             ready()
-            val folder=if(reduced)"reduced" else "motion"
+            val folder = if (sample.reduced) "reduced" else "motion/" + sample.world + "-" + sample.theme.lowercase()
             capture("$folder/start")
             val node=ui.onNodeWithContentDescription("Complete Pay electricity bill")
             ui.mainClock.autoAdvance=false
@@ -127,17 +132,20 @@ class AppearanceTest : WorkspaceFixture() {
                 ui.waitUntil(20_000) { session.book.finished.size == 4 && !session.busy }
                 ui.mainClock.advanceTimeByFrame()
                 ui.mainClock.advanceTimeByFrame()
-                if (frames && !reduced) {
-                    repeat(38) { n ->
-                        capture("$folder/" + n.toString().padStart(2,'0'))
+                val peak = if (export && !sample.reduced) {
+                    val files = List(38) { n ->
+                        val frame = capture("$folder/" + n.toString().padStart(2,'0'))
                         ui.mainClock.advanceTimeBy(32)
+                        frame
                     }
+                    files[12]
                 } else {
-                    ui.mainClock.advanceTimeBy(304)
+                    ui.mainClock.advanceTimeBy(384)
                     capture("$folder/peak")
                 }
                 ui.mainClock.advanceTimeBy(1500)
-                capture("$folder/end")
+                val end = capture("$folder/end")
+                Assert.assertEquals("Motion setting for $folder", sample.reduced,peak.readBytes().contentEquals(end.readBytes()))
                 ui.onNodeWithText("4 of 10 done").assertIsDisplayed()
             } finally { ui.mainClock.autoAdvance=true }
             click("Undo")
@@ -170,12 +178,16 @@ class AppearanceTest : WorkspaceFixture() {
                 Assert.assertEquals("3 of 10 done",progress.text.toString())
                 Assert.assertEquals(palette.btn.toArgb(),progress.currentTextColor)
                 Assert.assertEquals(palette.ink.toArgb(),title.currentTextColor)
+                val path = layout.findViewById<android.widget.ImageView>(R.id.widget_path)
+                Assert.assertEquals(android.view.View.VISIBLE,path.visibility)
+                Assert.assertNotNull(path.drawable)
                 Assert.assertTrue(layout.hasOnClickListeners())
                 Assert.assertTrue(layout.findViewById<android.view.View>(R.id.widget_add).hasOnClickListeners())
                 val next=TodayWidget.views(app,palette,false,time.toLocalDate().plusDays(1),0,0)
                 next.reapply(app,layout)
                 Assert.assertEquals("Tue, 15 Dec",date.text.toString())
                 Assert.assertEquals("No tasks planned",progress.text.toString())
+                Assert.assertEquals(android.view.View.GONE,path.visibility)
                 Assert.assertEquals(android.view.View.GONE,layout.findViewById<android.view.View>(R.id.widget_scene).visibility)
             }
         }

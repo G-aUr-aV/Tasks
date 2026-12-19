@@ -85,6 +85,13 @@
                 android:text="@string/widget_sample"
                 android:textColor="@color/launchAccent"
                 android:textSize="15sp" />
+            <ImageView
+                android:id="@+id/widget_path"
+                android:layout_width="115dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
         </LinearLayout>
         <FrameLayout
             android:id="@+id/widget_add"

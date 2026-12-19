@@ -39,11 +39,10 @@ private val cache = object : LruCache<ImageKey, Bitmap>(8 * 1024 * 1024) {
 }
 
 @Composable
-internal fun SceneImage(@DrawableRes art: Int, modifier: Modifier, scale: ContentScale = ContentScale.Crop) {
+internal fun SceneImage(@DrawableRes art: Int, modifier: Modifier) {
     val resources = LocalResources.current
     BoxWithConstraints(modifier) {
-        val neededWidth = if (scale == ContentScale.FillHeight) 0 else constraints.maxWidth
-        val request = ImageKey(art, sceneSample(neededWidth, constraints.maxHeight))
+        val request = ImageKey(art, sceneSample(constraints.maxWidth, constraints.maxHeight))
         key(request) {
             val cached = remember { cache.get(request) }
             val loaded by produceState(cached) {
@@ -59,7 +58,7 @@ internal fun SceneImage(@DrawableRes art: Int, modifier: Modifier, scale: Conten
             } else {
                 Image(
                     remember(bitmap) { bitmap.asImageBitmap() }, null, Modifier.matchParentSize(),
-                    contentScale = scale, alignment = Alignment.CenterEnd
+                    contentScale = ContentScale.Crop, alignment = Alignment.CenterEnd
                 )
             }
         }

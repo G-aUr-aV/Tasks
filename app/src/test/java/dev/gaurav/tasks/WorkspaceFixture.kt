@@ -21,12 +21,12 @@ abstract class WorkspaceFixture {
     protected val time = ZonedDateTime.of(2026,12,14,19,30,0,0,ZoneId.of("Asia/Kolkata"))
     protected fun ready() { ui.waitUntil(60_000) { session.store.book.value!=null && !session.busy };ui.waitForIdle() }
     protected fun click(s:String) { ui.onNodeWithText(s).performClick(); ready() }
-    protected fun capture(name:String) {
+    protected fun capture(name:String): File {
         ui.waitForIdle()
         ui.waitUntil(10_000) {
             ui.onAllNodesWithTag("loading-scene", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()
         }
-        ui.runOnIdle {
+        return ui.runOnIdle {
             val v=WindowInspector.getGlobalWindowViews().last { it.isShown }
             val bitmap=Bitmap.createBitmap(v.width,v.height,Bitmap.Config.ARGB_8888)
             v.draw(Canvas(bitmap))
@@ -34,6 +34,7 @@ abstract class WorkspaceFixture {
             file.parentFile?.mkdirs()
             file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
             bitmap.recycle()
+            file
         }
     }
     protected fun fixture() {

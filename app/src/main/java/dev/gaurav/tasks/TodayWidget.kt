@@ -9,7 +9,15 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.view.View
 import android.widget.RemoteViews
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +64,16 @@ class TodayWidget : AppWidgetProvider() {
             )
         }
 
+        // The painting stays a resource. Only the 84 KiB progress path crosses the
+        // launcher boundary as pixels, drawn by the same function as the in-app chart.
+        private fun progressPath(palette: Palette, done: Int, total: Int): android.graphics.Bitmap {
+            val strip=ImageBitmap(336,64)
+            CanvasDrawScope().draw(Density(2f),LayoutDirection.Ltr,Canvas(strip),Size(336f,64f)) {
+                translate(left=12f) { drawConstellation(palette,done.toFloat()/total,total) }
+            }
+            return strip.asAndroidBitmap()
+        }
+
         internal fun views(
             context: Context, palette: Palette, artwork: Boolean, day: LocalDate,
             done: Int, total: Int, interactive: Boolean = true
@@ -79,6 +97,8 @@ class TodayWidget : AppWidgetProvider() {
                 setTextColor(R.id.widget_progress, palette.btn.toArgb())
                 setTextViewText(R.id.widget_date, day.label("EEE, d MMM"))
                 setTextViewText(R.id.widget_progress, progress)
+                setViewVisibility(R.id.widget_path, if (total>0) View.VISIBLE else View.GONE)
+                if (total>0) setImageViewBitmap(R.id.widget_path,progressPath(palette,done,total))
                 if (interactive) {
                     setOnClickPendingIntent(R.id.widget_body, launch(OPEN_TODAY))
                     setOnClickPendingIntent(R.id.widget_add, launch(OPEN_CAPTURE))

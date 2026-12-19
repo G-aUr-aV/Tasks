@@ -58,9 +58,13 @@ private fun AppearanceBanner(s: Session, prefs: Preferences) {
     Box(Modifier.fillMaxWidth().heightIn(min=104.dp).clip(RoundedCornerShape(20.dp)).background(c.panel)
         .clickable(role = Role.Button) { s.go(Page.APPEARANCE) }) {
         if (prefs.scenery && !compact) {
-            SceneImage(c.art,Modifier.matchParentSize(),androidx.compose.ui.layout.ContentScale.FillHeight)
-            Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
-                .42f to c.panel,.66f to androidx.compose.ui.graphics.Color.Transparent)))
+            Box(Modifier.matchParentSize(),Alignment.CenterEnd) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(.54f)) {
+                    SceneImage(c.art,Modifier.matchParentSize())
+                    Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        .05f to c.panel,.48f to androidx.compose.ui.graphics.Color.Transparent)))
+                }
+            }
         }
         Column(Modifier.padding(18.dp).align(Alignment.CenterStart)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
