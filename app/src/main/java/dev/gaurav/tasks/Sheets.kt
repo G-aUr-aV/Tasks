@@ -71,7 +71,7 @@ import android.os.Build
                         }
                     }
                     Sheet.TASK_ACTIONS -> {
-                        val t=s.current?:return@Column
+                        val t=s.current?:return@Column MissingTask(s)
                         Panel {
                             if(s.page!=Page.TASK_DETAILS)MenuRow("Open details",I.ic_note){s.details(t)}
                             MenuRow("Copy name",I.ic_copy){copyScope.launch { clipboard.setClipEntry(ClipEntry(android.content.ClipData.newPlainText("Task",t.title))) };s.sheet=Sheet.NONE;s.notice=Notice("Task name copied")}
@@ -81,16 +81,22 @@ import android.os.Build
                             MenuRow("Move to Trash",I.ic_trash,danger=true){s.trash(t)}
                         }
                     }
-                    Sheet.ADD_STEP -> StepEditor(s,s.fieldTask)
+                    Sheet.ADD_STEP -> s.fieldTask?.let { StepEditor(s,it) } ?: MissingTask(s)
                     Sheet.ALLOW_TASK_REMINDERS -> NotificationAccess(s)
                     Sheet.CHOOSE_PROJECT,Sheet.EDIT_NOTES,Sheet.PLAN_FOR,Sheet.DEADLINE,Sheet.PRIORITY,Sheet.LABELS,Sheet.SET_REMINDER,Sheet.REPEAT,
-                    Sheet.EDIT_TITLE,Sheet.ADD_DETAILS,Sheet.ADD_A_PROPERTY -> TaskFields(s,b,s.fieldTask)
+                    Sheet.EDIT_TITLE,Sheet.ADD_DETAILS,Sheet.ADD_A_PROPERTY -> s.fieldTask?.let { TaskFields(s,b,it) } ?: MissingTask(s)
                     Sheet.TEXT_SIZE, Sheet.OPEN_ON, Sheet.WEEK_STARTS_ON, Sheet.SNOOZE_FOR, Sheet.TIME_ZONE -> SettingsSheet(s,b)
                     Sheet.NONE -> Unit
                 }
             }
         }
     }
+}
+
+@Composable
+private fun MissingTask(s: Session) {
+    Hint("This item is no longer available. Return to your list to see the latest changes.")
+    Action("Back to list") { s.home() }
 }
 
 @Composable private fun TaskFields(s:Session,b:Book,t:Task){
@@ -142,12 +148,15 @@ import android.os.Build
             Gap()
             val count=every.toIntOrNull()?:0
             val next=t.copy(repeat=frequency,every=if(frequency=="Never")1 else count)
+            val occurrence = remember(next,s.day,s.zone) { next.nextOccurrence(s.day,s.zone) }
             if(frequency!="Never"){
                 val unit=mapOf("Daily" to "days","Weekly" to "weeks","Monthly" to "months","Yearly" to "years")[frequency]
                 Field("Repeat every ($unit)",every,{every=it.filter(Char::isDigit).take(3)},keyboard=KeyboardType.Number)
-                if(count>0)Hint("Completing this task creates the next one for "+next.next(s.now().toInstant().toEpochMilli(),s.zone).plan.date().label("EEEE d MMMM yyyy")+".")
+                if(occurrence != null) Hint("Completing this task creates the next one for " + occurrence.plan.label("EEEE d MMMM yyyy") + ".")
+                else if (count>0) Hint("The next task would go beyond the last supported year. Choose a shorter interval or an earlier date.")
+                else Hint("Choose an interval from 1 to 999.")
             }
-            Gap();Action("Save repeat",enabled=next.every>0){s.applyField(next,"Repeat changed")}
+            Gap();Action("Save repeat",enabled=frequency=="Never" || occurrence!=null){s.applyField(next,"Repeat changed")}
         }
         else -> {
             Panel {

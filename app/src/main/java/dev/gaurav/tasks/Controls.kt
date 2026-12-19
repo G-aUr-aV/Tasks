@@ -65,7 +65,7 @@ import dev.gaurav.tasks.R.drawable as I
 }
 @Composable fun CalendarGrid(s:Session,selected:String,onDate:(String)->Unit){
     val initial=selected.ifEmpty { s.day.toString() }.date()
-    var month by rememberSaveable { mutableStateOf(YearMonth.from(initial).toString()) }
+    var month by rememberSaveable(initial) { mutableStateOf(YearMonth.from(initial).toString()) }
     val ym=YearMonth.parse(month)
     val sunday=s.book.prefs.sunday
     val offset=(ym.atDay(1).dayOfWeek.value-if(sunday)0 else 1)%7
@@ -78,7 +78,15 @@ import dev.gaurav.tasks.R.drawable as I
         (if(sunday)"SMTWTFS" else "MTWTFSS").forEach { Txt(it.toString(),13,500,c.mut,Modifier.weight(1f),center=true) }
     }
     Gap(8)
-    val planned=s.book.open.map { it.plan }.toSet()
+    val tasks = s.book.tasks
+    val planned = remember(tasks) {
+        buildSet {
+            tasks.filter { it.open }.forEach { task ->
+                if (task.plan.isNotEmpty()) add(task.plan)
+                if (task.deadline.isNotEmpty()) add(task.deadline)
+            }
+        }
+    }
     repeat((offset+ym.lengthOfMonth()+6)/7){week ->
         Row {
             repeat(7){ i ->
@@ -88,7 +96,9 @@ import dev.gaurav.tasks.R.drawable as I
                     val date=ym.atDay(n)
                     val sel=date.toString()==selected
                     Box(Modifier.weight(1f).height(48.dp).clip(CircleShape)
-                        .semantics { this.selected=sel;contentDescription=date.label("d MMMM yyyy") }
+                        .semantics { this.selected=sel
+                            contentDescription=date.label("d MMMM yyyy")
+                            if(date.toString() in planned) stateDescription="Has tasks" }
                         .clickable { onDate(date.toString()) },Alignment.Center) {
                         Box(Modifier.size(40.dp).then(when{
                             sel -> Modifier.background(c.btn,CircleShape)

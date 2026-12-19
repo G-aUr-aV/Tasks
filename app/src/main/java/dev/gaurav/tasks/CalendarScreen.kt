@@ -110,7 +110,7 @@ import dev.gaurav.tasks.R.drawable as I
         Gap(10)
         Action("Disconnect Google Tasks",soft=true,enabled=!working) { disconnect=true }
     } else {
-        Hint("Google asks for access to all your Google Tasks. Daylight looks up the $DAYLIGHT_LIST list and updates only its own linked tasks there. Drive backup is separate.")
+        Hint("Google asks for access to all your Google Tasks. This app looks up the $DAYLIGHT_LIST list and updates only its own linked tasks there. Drive backup is separate.")
     }
     if(disconnect)AlertDialog(onDismissRequest={disconnect=false},
         title={Txt("Stop syncing tasks?",21,600)},

@@ -170,13 +170,13 @@ private fun Constellation(done: Int, total: Int, reduced: Boolean) {
         label = "Completed fraction"
     )
     Canvas(Modifier.size(156.dp, 32.dp)) {
-        val count = total.coerceIn(2, 10)
+        val count = total.coerceIn(6, 10)
         val levels = floatArrayOf(14f,11f,16f,12f,8f,11f,6f,10f,6f,3f)
         val points = List(count) { i ->
             val t = i / (count - 1f)
             Offset(4.dp.toPx() + 147.dp.toPx() * t, (6f + levels[(t * 9).roundToInt()]).dp.toPx())
         }
-        val pos = if (total in 2..10) (fraction * count - 1f).coerceAtLeast(0f) else fraction * (count - 1)
+        val pos = if (total in 6..10) (fraction * count - 1f).coerceAtLeast(0f) else fraction * (count - 1)
         val tail = pos.toInt().coerceAtMost(count - 2)
         val head = androidx.compose.ui.geometry.lerp(points[tail], points[tail+1], pos - tail)
         points.zipWithNext().forEachIndexed { i, (a,b) ->

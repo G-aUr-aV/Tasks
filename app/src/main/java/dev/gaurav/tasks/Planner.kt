@@ -60,24 +60,6 @@ data class Task(
         val match = checks()[index].groups[1]!!
         return copy(notes=notes.replaceRange(match.range, if (match.value==" ") "x" else " "))
     }
-    fun advance(date: LocalDate): LocalDate = when (repeat) {
-        "Daily" -> date.plusDays(every.toLong())
-        "Weekly" -> date.plusWeeks(every.toLong())
-        "Monthly" -> date.plusMonths(every.toLong())
-        "Yearly" -> date.plusYears(every.toLong())
-        else -> date
-    }
-    fun next(now: Long, zone: ZoneId): Task {
-        val day = now.at(zone).toLocalDate()
-        val origin = plan.ifEmpty { day.toString() }.date()
-        var next = advance(origin)
-        while (next <= day) next = advance(next)
-        val shift = next.toEpochDay() - origin.toEpochDay()
-        return copy(id=uid(), follows=id, plan=next.toString(), created=now, updated=now, done=0,
-            deadline=if (deadline.isEmpty()) "" else deadline.date().plusDays(shift).toString(),
-            reminder=if (reminder==0L) 0 else reminder.at(zone).plusDays(shift).toInstant().toEpochMilli(),
-            notes=checkPattern.replace(notes) { "- [ ] " + it.groupValues[2] })
-    }
 }
 @Serializable data class Version(val task: Task, val reason: String)
 
@@ -104,7 +86,8 @@ data class Book(
         if (t.done != 0L) return put(t.copy(done=0), "Reopened", now)
         val completed = put(t.copy(done=now), "Completed", now)
         if (t.repeat=="Never" || tasks.any { it.follows==t.id && it.trash==0L }) return completed
-        return completed.put(t.next(now,prefs.zoneId()), now=now)
+        val followUp = t.next(now,prefs.zoneId()) ?: return completed
+        return completed.put(followUp, now=now)
     }
     fun move(ids: Set<String>, date: String): Book {
         val moved = tasks.filter { it.id in ids && it.open && it.plan != date }

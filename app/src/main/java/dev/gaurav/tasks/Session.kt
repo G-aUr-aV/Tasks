@@ -114,7 +114,7 @@ class Session(app:Application): AndroidViewModel(app) {
     val day get()=now().toLocalDate()
     val current get()=target?.let { book.task(it.id) }
     val editing get()=draftKey.isNotEmpty()
-    val fieldTask get()=if(editing) drafts.getValue(draftKey).task() else current!!
+    val fieldTask get()=if(editing) drafts[draftKey]?.task() else current
     fun initial(key:String) = Task(plan=when(key){
         "Today" -> day.toString()
         "Upcoming" -> day.plusDays(1).toString()
@@ -140,7 +140,16 @@ class Session(app:Application): AndroidViewModel(app) {
         if(ids.isNotEmpty()) save(undo=false) { it.move(ids,day.toString()) }
     }
     fun go(name:Page) { recovery.error="";notice=null;sheet=Sheet.NONE; pages=pages+name }
-    fun home(name:Page=Page.TODAY) { notice=null;sheet=Sheet.NONE; selected=null; pages=listOf(name); draftKey=""; target=null }
+    fun home(name:Page=Page.TODAY) {
+        if (page in dataRoutes) recovery.forget()
+        notice=null
+        sheet=Sheet.NONE
+        selected=null
+        pages=listOf(name)
+        draftKey=""
+        target=null
+        version=null
+    }
     fun back() {
         recovery.error=""
         if(page==Page.BACKUP_OPTIONS||page==Page.UNLOCK_BACKUP||page==Page.LOCAL_BACKUPS) recovery.forget()
@@ -165,7 +174,12 @@ class Session(app:Application): AndroidViewModel(app) {
         focusDraft(key)
     }
     fun applyField(t:Task,reason:String,then:()->Unit={}) {
-        if(editing) { drafts.getValue(draftKey).update(t);sheet=Sheet.NONE;then() }
+        if(editing) {
+            val draft = drafts[draftKey] ?: return
+            draft.update(t)
+            sheet=Sheet.NONE
+            then()
+        }
         else {
             val prior=target
             val source = sheet
