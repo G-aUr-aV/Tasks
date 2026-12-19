@@ -82,7 +82,7 @@ fun ReminderField(s: Session,t: Task) {
     Action("Set reminder",icon=I.ic_bell,enabled=future && !recheck) {
         if (timestamp==null || timestamp<=s.now().toInstant().toEpochMilli()) recheck=true
         else s.applyField(t.copy(reminder=timestamp),"Reminder changed") {
-            if (s.book.prefs.notifications && !notificationsAllowed(context)) s.sheet="Allow task reminders?"
+            if (s.book.prefs.notifications && !notificationsAllowed(context)) s.sheet=Sheet.ALLOW_TASK_REMINDERS
         }
     }
     if (t.reminder!=0L) Link("Remove reminder") { s.applyField(t.copy(reminder=0),"Reminder removed") }

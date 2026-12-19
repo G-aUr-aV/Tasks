@@ -12,10 +12,10 @@ import androidx.compose.ui.unit.dp
 import dev.gaurav.tasks.R.drawable as I
 
 fun Session.newProject() {
-    projectFromPicker = sheet == "Choose project"
+    projectFromPicker = sheet == Sheet.CHOOSE_PROJECT
     if (!projectFromPicker) draftKey = ""
     projectDraft = Project(color = book.projects.size % 6)
-    go("New project")
+    go(Page.NEW_PROJECT)
 }
 
 @Composable
@@ -24,7 +24,7 @@ fun More(s: Session,b: Book) {
     val counts = remember(b.tasks) { b.open.groupingBy { it.project }.eachCount() }
     Head("More") {
         Row(Modifier.heightIn(min=48.dp).clip(RoundedCornerShape(14.dp))
-            .clickable(role = Role.Button) { s.go("Settings") }.padding(horizontal=8.dp),
+            .clickable(role = Role.Button) { s.go(Page.SETTINGS) }.padding(horizontal=8.dp),
             verticalAlignment=Alignment.CenterVertically) {
             IconPic(I.ic_settings,19,c.action)
             Space(6)
@@ -34,11 +34,11 @@ fun More(s: Session,b: Book) {
     AppearanceBanner(s,b.prefs)
     Gap(18)
     Panel {
-        MenuRow("All tasks",I.ic_list_check,value=b.open.size.toString()) { s.go("All tasks") }
+        MenuRow("All tasks",I.ic_list_check,value=b.open.size.toString()) { s.go(Page.ALL_TASKS) }
         Line(52)
-        MenuRow("Done",I.ic_circle_check,value=b.finished.size.toString(),iconColor=c.success) { s.go("Done") }
+        MenuRow("Done",I.ic_circle_check,value=b.finished.size.toString(),iconColor=c.success) { s.go(Page.DONE) }
         Line(52)
-        MenuRow("Trash",I.ic_trash,value=b.removed.size.toString(),iconColor=c.mut) { s.go("Trash") }
+        MenuRow("Trash",I.ic_trash,value=b.removed.size.toString(),iconColor=c.mut) { s.go(Page.TRASH) }
     }
     Gap(16)
     Section("Projects","New project",s::newProject)
@@ -50,13 +50,13 @@ fun More(s: Session,b: Book) {
         }
     }
     Gap(10)
-    Panel { MenuRow("All projects",I.ic_folder,value=active.size.toString()) { s.go("Projects") } }
+    Panel { MenuRow("All projects",I.ic_folder,value=active.size.toString()) { s.go(Page.PROJECTS) } }
 }
 
 @Composable
 private fun AppearanceBanner(s: Session, prefs: Preferences) {
     Box(Modifier.fillMaxWidth().heightIn(min=104.dp).clip(RoundedCornerShape(20.dp)).background(c.panel)
-        .clickable(role = Role.Button) { s.go("Appearance") }) {
+        .clickable(role = Role.Button) { s.go(Page.APPEARANCE) }) {
         if (prefs.scenery && !compact) {
             Image(androidx.compose.ui.res.painterResource(c.art),null,Modifier.matchParentSize(),
                 alignment=Alignment.CenterEnd,contentScale=androidx.compose.ui.layout.ContentScale.FillHeight)
@@ -87,7 +87,7 @@ fun ProjectRow(s: Session, project: Project, count: Int) {
 fun ProjectDirectory(s: Session,b: Book, archived: Boolean) {
     val projects = remember(b.projects,archived) { b.projects.filter { it.archived==archived } }
     val counts = remember(b.tasks) { b.open.groupingBy { it.project }.eachCount() }
-    Head(s.page,s::back) {
+    Head(s.page.title,s::back) {
         if (!archived) Hit(I.ic_plus,"New project",c.action,s::newProject)
     }
     Feed(s) {
@@ -96,7 +96,7 @@ fun ProjectDirectory(s: Session,b: Book, archived: Boolean) {
         }
         if (!archived) item {
             Panel { MenuRow("Archived projects",I.ic_archive,value=b.projects.count { it.archived }.toString()) {
-                s.go("Archived projects")
+                s.go(Page.ARCHIVED_PROJECTS)
             } }
             Gap(12)
             Section("${projects.size} active projects")
@@ -126,7 +126,7 @@ fun ProjectPage(s: Session,b: Book) {
     val done = remember(b.tasks,project.id) { b.finished.filter { it.project==project.id } }
     val total = open.size+done.size
     val color = c.projects[project.color]
-    Head("Project",s::back) { Hit(I.ic_dots,"Edit project") { s.projectDraft=project; s.go("Edit project") } }
+    Head("Project",s::back) { Hit(I.ic_dots,"Edit project") { s.projectDraft=project; s.go(Page.EDIT_PROJECT) } }
     key(s.projectDone) {
         Feed(s) {
             item("heading") {
@@ -163,11 +163,11 @@ fun ProjectPage(s: Session,b: Book) {
 @Composable
 fun ProjectEditor(s: Session,b: Book) {
     val project=s.projectDraft
-    val fresh=s.page=="New project"
+    val fresh=s.page==Page.NEW_PROJECT
     val duplicate=b.projects.any { it.id!=project.id && it.name.equals(project.name.trim(),true) }
     val color=c.projects[project.color]
     val guessed=ProjectSymbol.forProject(project.copy(symbol=""))
-    Head(s.page,s::back)
+    Head(s.page.title,s::back)
     Field("Project name",project.name,{ s.projectDraft=project.copy(name=it.take(120)) })
     if(duplicate) Txt("That name is already in use.",14,500,c.warn)
     Gap()
@@ -214,7 +214,7 @@ fun ProjectEditor(s: Session,b: Book) {
     }
     if (!fresh) {
         Gap(16)
-        Panel { MenuRow("Archive project",I.ic_archive) { s.sheet="Archive project" } }
+        Panel { MenuRow("Archive project",I.ic_archive) { s.sheet=Sheet.ARCHIVE_PROJECT } }
     }
 }
 

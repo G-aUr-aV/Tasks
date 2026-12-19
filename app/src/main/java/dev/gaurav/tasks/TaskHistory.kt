@@ -8,8 +8,8 @@ import dev.gaurav.tasks.R.drawable as I
 
 @Composable fun TaskHistory(s:Session,b:Book){
     val t=s.current ?: return
-    if(s.page=="Earlier versions"){
-        Head(s.page,s::back)
+    if(s.page==Page.EARLIER_VERSIONS){
+        Head(s.page.title,s::back)
         Txt(t.title,22,600,modifier=Modifier.padding(6.dp)); Gap()
         val versions=b.versions.filter { it.task.id==t.id }
         Panel {
@@ -17,14 +17,14 @@ import dev.gaurav.tasks.R.drawable as I
             versions.forEach { v ->
                 Line(52)
                 MenuRow(v.task.updated.stamp(s.zone),I.ic_note,"Before · "+v.reason.lowercase()){
-                    s.version=v;s.go("Review changes")
+                    s.version=v;s.go(Page.REVIEW_CHANGES)
                 }
             }
         }
         if(versions.isEmpty())Hint("When you edit this task, earlier versions will appear here.")
         return
     }
-    if(s.page=="Review changes"){
+    if(s.page==Page.REVIEW_CHANGES){
         val v=s.version?.task?:return
         Head("Review changes",s::back)
         Hint(v.updated.stamp(s.zone))

@@ -102,7 +102,7 @@ class Recovery(val s:Session){
         if(token==null)throw BackupError("Drive access wasn’t granted. You can try again or use a backup file.")
         val api=GoogleDrive(token)
         when(command){
-            "connect" -> s.go("Backup password")
+            "connect" -> s.go(Page.BACKUP_PASSWORD)
             "backup" -> {
                 working="Saving to Google Drive"
                 val current=s.book
@@ -113,14 +113,14 @@ class Recovery(val s:Session){
             "restore" -> {
                 working="Finding your backups"
                 copies=withContext(Dispatchers.IO){api.list()}
-                if(s.page!="Restore a backup")s.go("Restore a backup")
+                if(s.page!=Page.RESTORE_A_BACKUP)s.go(Page.RESTORE_A_BACKUP)
             }
             "download" -> {
                 val copy=checkNotNull(selected)
                 working="Downloading backup"
                 pendingFile=withContext(Dispatchers.IO){api.download(copy.id)}
                 source=Instant.parse(copy.createdTime).toEpochMilli().stamp(s.zone)+"  ·  Google Drive"
-                s.go("Unlock backup")
+                s.go(Page.UNLOCK_BACKUP)
             }
         }
     }
@@ -140,7 +140,7 @@ class Recovery(val s:Session){
         run("Reading file"){
             pendingFile=withContext(Dispatchers.IO) { checkNotNull(context.contentResolver.openInputStream(uri)).readBounded() }
             source="Tasks backup file"
-            s.go("Unlock backup")
+            s.go(Page.UNLOCK_BACKUP)
         }
     }
     fun unlock(password:CharArray){
@@ -148,7 +148,7 @@ class Recovery(val s:Session){
             try {
                 val bytes=checkNotNull(pendingFile)
                 preview=withContext(Dispatchers.Default){ Archive.open(bytes,password) }
-                s.go("Review restore")
+                s.go(Page.REVIEW_RESTORE)
             }catch(_:Exception){error="The password didn’t match or the file is damaged. Nothing on this phone has changed."}
             finally {password.fill(0.toChar())}
         }
@@ -170,7 +170,7 @@ class Recovery(val s:Session){
         run("Protecting your backup"){
             withContext(Dispatchers.IO){driveLock.withLock {config.connect(account,password,auto,wifi)}}
             forget()
-            s.pages=s.pages.takeWhile { it!="Connect Google Drive" }
+            s.pages=s.pages.takeWhile { it!=Page.CONNECT_GOOGLE_DRIVE }
             working="Connecting to Google Drive"
             val auth=withContext(Dispatchers.IO){ Tasks.await(authorize(context,account),45,TimeUnit.SECONDS) }
             command="backup"
@@ -179,8 +179,7 @@ class Recovery(val s:Session){
         }
     }
 }
-val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","Data and recovery","Local backups",
-    "Version history","Save backup file","Export as JSON","Restore a backup","Unlock backup","Review restore","Connect Google Drive","Find your backups")
+val dataRoutes=setOf(Page.GOOGLE_DRIVE_BACKUP,Page.BACKUP_PASSWORD,Page.BACKUP_OPTIONS,Page.DATA_AND_RECOVERY,Page.LOCAL_BACKUPS,Page.VERSION_HISTORY,Page.SAVE_BACKUP_FILE,Page.EXPORT_AS_JSON,Page.RESTORE_A_BACKUP,Page.UNLOCK_BACKUP,Page.REVIEW_RESTORE,Page.CONNECT_GOOGLE_DRIVE,Page.FIND_YOUR_BACKUPS)
 
 @Composable fun RecoveryLaunchers(s:Session){
     val r=s.recovery
@@ -214,7 +213,7 @@ val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","D
     val stamp=r.refresh
     val busy=r.working!=""||s.busy
     var disconnect by remember { mutableStateOf(false) }
-    Head(page,s::back)
+    Head(page.title,s::back)
     if(r.working!=""){
         Panel {Column(Modifier.padding(18.dp)){Txt(r.working,18,600);Gap();LinearProgressIndicator(Modifier.fillMaxWidth());Gap()
             Txt("Your list is saved on this phone.",14,400,c.mut)}}
@@ -222,28 +221,28 @@ val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","D
     }
     if(r.error.isNotEmpty()){ Info("Couldn’t finish",r.error);Gap() }
     when(page) {
-        "Data and recovery" -> {
+        Page.DATA_AND_RECOVERY -> {
             Section("Backups")
             Panel {
-                MenuRow("Google Drive",I.ic_cloud,config.summary()){s.go("Google Drive backup")};Line(52)
-                MenuRow("Local backups",I.ic_archive,"Up to 7 recent copies"){s.go("Local backups")};Line(52)
-                MenuRow("Save backup file",I.ic_download,"Password protected · phone or Drive"){s.go("Save backup file")};Line(52)
+                MenuRow("Google Drive",I.ic_cloud,config.summary()){s.go(Page.GOOGLE_DRIVE_BACKUP)};Line(52)
+                MenuRow("Local backups",I.ic_archive,"Up to 7 recent copies"){s.go(Page.LOCAL_BACKUPS)};Line(52)
+                MenuRow("Save backup file",I.ic_download,"Password protected · phone or Drive"){s.go(Page.SAVE_BACKUP_FILE)};Line(52)
                 MenuRow("Restore from file",I.ic_upload,"Check contents before replacing"){r.openFile()}
             }
             Gap(20);Section("Tasks and projects")
             Panel {
-                MenuRow("Export as JSON",I.ic_file_json,"Readable file without a password"){s.go("Export as JSON")};Line(52)
-                MenuRow("Earlier versions",I.ic_history,"Choose a task to review its edits"){s.go("Version history")};Line(52)
-                MenuRow("Trash",I.ic_trash,quantity(b.removed.size)+" removed"){s.go("Trash")}
+                MenuRow("Export as JSON",I.ic_file_json,"Readable file without a password"){s.go(Page.EXPORT_AS_JSON)};Line(52)
+                MenuRow("Earlier versions",I.ic_history,"Choose a task to review its edits"){s.go(Page.VERSION_HISTORY)};Line(52)
+                MenuRow("Trash",I.ic_trash,quantity(b.removed.size)+" removed"){s.go(Page.TRASH)}
             }
             Hint("Local copies stay on this phone. Save a file elsewhere before removing the app.")
         }
-        "Version history" -> {
+        Page.VERSION_HISTORY -> {
             val edits=b.versions.distinctBy { it.task.id }.mapNotNull { b.task(it.task.id) }.sortedByDescending { it.updated }
             if(edits.isEmpty()) Empty("No previous versions","Edits to your tasks will appear here.",I.ic_history)
-            else Panel { edits.forEach { t -> MenuRow(t.title,I.ic_history,t.updated.stamp(s.zone)){s.target=t;s.draftKey="";s.go("Earlier versions")} } }
+            else Panel { edits.forEach { t -> MenuRow(t.title,I.ic_history,t.updated.stamp(s.zone)){s.target=t;s.draftKey="";s.go(Page.EARLIER_VERSIONS)} } }
         }
-        "Local backups" -> {
+        Page.LOCAL_BACKUPS -> {
             Hint("These copies stay on this phone. Tasks saves the first change each day and makes a safety copy before restoring.")
             val list=remember(stamp,b){s.store.copies()}
             if(list.isEmpty())Empty("No copies yet","Your first saved task will create a local backup.",I.ic_archive)
@@ -254,18 +253,18 @@ val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","D
                         r.run("Checking local copy"){
                             r.preview=withContext(Dispatchers.IO){s.store.readCopy(f)}
                             r.source=date+"  ·  On this phone"
-                            s.go("Review restore")
+                            s.go(Page.REVIEW_RESTORE)
                         }
                     }
                 }
             }
         }
-        "Export as JSON" -> {
+        Page.EXPORT_AS_JSON -> {
             Banner("Tasks and projects","Export titles, dates, notes, checklists and labels. Use a backup to keep settings, Trash and history too.",I.ic_file_json)
             Gap();Info("Anyone with the file can read it","Choose a private location for this export.",I.ic_lock)
             Gap(26);Action("Choose where to save",enabled=!busy){r.export()}
         }
-        "Google Drive backup" -> {
+        Page.GOOGLE_DRIVE_BACKUP -> {
             if(!config.configured){
                 Banner("Back up your tasks","Save a password-protected copy in Google Drive. You can keep using Tasks offline without a Google account.",I.ic_cloud_upload)
                 Gap(24);Section("What’s included")
@@ -275,8 +274,8 @@ val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","D
                 }
                 Gap(12)
                 Hint("Tasks uses its own private folder in Drive. To move your list to another phone, restore a backup there.")
-                Gap(28);Action("Connect Google Drive",enabled=!busy){s.go("Connect Google Drive")}
-                CenterLink("Restore an existing backup"){s.go("Find your backups")}
+                Gap(28);Action("Connect Google Drive",enabled=!busy){s.go(Page.CONNECT_GOOGLE_DRIVE)}
+                CenterLink("Restore an existing backup"){s.go(Page.FIND_YOUR_BACKUPS)}
             }else{
                 val last=config.last
                 if(config.error.isNotEmpty()) {Info("Automatic backup",config.error);Gap()}
@@ -297,18 +296,18 @@ val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","D
                 Panel {MenuRow(config.owner,I.ic_cloud,"Password protected")}
                 CenterLink("Disconnect Google Drive"){disconnect=true}
             }
-            CenterLink("Save a backup file instead"){s.go("Save backup file")}
+            CenterLink("Save a backup file instead"){s.go(Page.SAVE_BACKUP_FILE)}
             CenterLink("Restore from file"){r.openFile()}
         }
-        "Connect Google Drive","Find your backups" -> {
+        Page.CONNECT_GOOGLE_DRIVE,Page.FIND_YOUR_BACKUPS -> {
             Hint("Choose your Google account. Tasks will request access to its own app data in Drive.")
             Gap();Panel{MenuRow("Private app storage",I.ic_lock,"No access to your other Drive files")}
             Hint("Cancel at any time to keep working offline.")
-            Gap(24);Action("Choose Google account",enabled=!busy){r.authenticate(if(page=="Find your backups")"restore" else "connect","")}
-            CenterLink("Use a backup file"){if(page=="Find your backups")r.openFile() else s.go("Save backup file")}
+            Gap(24);Action("Choose Google account",enabled=!busy){r.authenticate(if(page==Page.FIND_YOUR_BACKUPS)"restore" else "connect","")}
+            CenterLink("Use a backup file"){if(page==Page.FIND_YOUR_BACKUPS)r.openFile() else s.go(Page.SAVE_BACKUP_FILE)}
         }
-        "Backup password","Save backup file","Unlock backup" -> PasswordForm(s,r,busy)
-        "Backup options" -> {
+        Page.BACKUP_PASSWORD,Page.SAVE_BACKUP_FILE,Page.UNLOCK_BACKUP -> PasswordForm(s,r,busy)
+        Page.BACKUP_OPTIONS -> {
             var daily by rememberSaveable { mutableStateOf(true) }
             var wifi by rememberSaveable { mutableStateOf(true) }
             Panel { MenuRow("Google Drive",I.ic_cloud,r.account);Line(52);MenuRow("Backup password",I.ic_lock,"Set for this account") }
@@ -320,7 +319,7 @@ val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","D
             Hint("Keep the seven latest successful backups. A failed upload leaves your previous copies in place.")
             Gap();Action("Back up now",icon=I.ic_cloud_upload,enabled=!busy){r.connect(daily,wifi)}
         }
-        "Restore a backup" -> {
+        Page.RESTORE_A_BACKUP -> {
             Hint(r.account+"  ·  Google Drive")
             if(r.copies.isEmpty())Empty("No backups found","Try another account or restore an encrypted backup file.",I.ic_cloud)
             else Panel {
@@ -334,7 +333,7 @@ val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","D
             CenterLink("Refresh"){r.authenticate("restore",r.account)}
             if(!config.configured)CenterLink("Choose another account"){r.authenticate("restore","")}
         }
-        "Review restore" -> {
+        Page.REVIEW_RESTORE -> {
             val copy=r.preview?:return
             Hint(r.source);Gap(16)
             Panel{
@@ -352,6 +351,7 @@ val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","D
             }
             CenterLink("Cancel"){s.back()}
         }
+        else -> error("Unexpected data page")
     }
     if(disconnect)AlertDialog(onDismissRequest={disconnect=false},title={Txt("Disconnect Google Drive?",22,600)},
         text={Txt("Future backups will stop. Your tasks stay on this phone and existing copies stay in Drive.",15,400)},
@@ -378,8 +378,8 @@ val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","D
     }
 }
 @Composable private fun PasswordForm(s:Session,r:Recovery,busy:Boolean){
-    val unlock=s.page=="Unlock backup"
-    val file=s.page=="Save backup file"
+    val unlock=s.page==Page.UNLOCK_BACKUP
+    val file=s.page==Page.SAVE_BACKUP_FILE
     val first=remember { TextFieldState() }
     val confirmation=remember { TextFieldState() }
     val password=first.text.toString()
@@ -407,7 +407,7 @@ val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","D
                 try { r.pendingFile=withContext(Dispatchers.Default){Archive.seal(book,secret)} } finally {secret.fill(0.toChar())}
                 r.saveAs("Tasks-${s.day}.daylight")
             }
-            else->{r.secret=secret;s.go("Backup options")}
+            else->{r.secret=secret;s.go(Page.BACKUP_OPTIONS)}
         }
     }
 }

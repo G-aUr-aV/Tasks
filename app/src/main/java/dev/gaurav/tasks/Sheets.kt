@@ -42,50 +42,51 @@ import android.os.Build
     val state=rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
     val clipboard=LocalClipboard.current
     val copyScope=rememberCoroutineScope()
-    ModalBottomSheet(onDismissRequest={s.sheet=""},sheetState=state,containerColor=c.sheet,
+    ModalBottomSheet(onDismissRequest={s.sheet=Sheet.NONE},sheetState=state,containerColor=c.sheet,
         shape=RoundedCornerShape(topStart=28.dp,topEnd=28.dp),
         dragHandle={Box(Modifier.padding(top=10.dp,bottom=14.dp).size(38.dp,4.dp).background(c.mut.copy(.36f),CircleShape))}){
         key(name) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(bottom=24.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
-                    Txt(if(name=="Move tasks")"Move "+quantity(s.selected.orEmpty().size) else name,24,700,modifier=Modifier.weight(1f))
-                    Hit(I.ic_x,"Close"){s.sheet=""}
+                    Txt(if(name==Sheet.MOVE_TASKS)"Move "+quantity(s.selected.orEmpty().size) else name.title,24,700,modifier=Modifier.weight(1f))
+                    Hit(I.ic_x,"Close"){s.sheet=Sheet.NONE}
                 }
                 Gap(10)
                 when(name){
-                    "Filter tasks" -> Choices(TaskFilter.entries.map { it.title },s.filter.title){ title ->
-                        s.filter=TaskFilter.entries.single { it.title==title };s.sheet=""
+                    Sheet.FILTER_TASKS -> Choices(TaskFilter.entries.map { it.title },s.filter.title){ title ->
+                        s.filter=TaskFilter.entries.single { it.title==title };s.sheet=Sheet.NONE
                     }
-                    "Checklists" -> ChecklistPicker(s, b)
-                    "Discard draft?" -> {
+                    Sheet.CHECKLISTS -> ChecklistPicker(s, b)
+                    Sheet.DISCARD_DRAFT -> {
                         Hint("This will clear the title, notes and dates you haven’t saved.")
                         Action("Discard draft",danger = true,click = s::discardDraft)
-                        Link("Keep editing") { s.sheet="" }
+                        Link("Keep editing") { s.sheet=Sheet.NONE }
                     }
-                    "Move tasks" -> DateFields(s,null)
-                    "Archive project" -> {
+                    Sheet.MOVE_TASKS -> DateFields(s,null)
+                    Sheet.ARCHIVE_PROJECT -> {
                         Hint("Archive ${s.projectDraft.name}? Open tasks stay in All tasks. You can restore the project later.")
                         Gap();Action("Archive project"){
                             val p=b.project(s.projectDraft.id)?:return@Action
-                            s.save("Project archived",after={s.home("More")}) {it.put(p.copy(archived=true))}
+                            s.save("Project archived",after={s.home(Page.MORE)}) {it.put(p.copy(archived=true))}
                         }
                     }
-                    "Task actions" -> {
+                    Sheet.TASK_ACTIONS -> {
                         val t=s.current?:return@Column
                         Panel {
-                            if(s.page!="Task details")MenuRow("Open details",I.ic_note){s.details(t)}
-                            MenuRow("Copy name",I.ic_copy){copyScope.launch { clipboard.setClipEntry(ClipEntry(android.content.ClipData.newPlainText("Task",t.title))) };s.sheet="";s.notice=Notice("Task name copied")}
-                            MenuRow("Reschedule",I.ic_calendar_week){s.sheet="Plan for"}
-                            MenuRow("Set reminder",I.ic_bell){s.sheet="Set reminder"}
-                            MenuRow("Earlier versions",I.ic_history){s.go("Earlier versions")}
+                            if(s.page!=Page.TASK_DETAILS)MenuRow("Open details",I.ic_note){s.details(t)}
+                            MenuRow("Copy name",I.ic_copy){copyScope.launch { clipboard.setClipEntry(ClipEntry(android.content.ClipData.newPlainText("Task",t.title))) };s.sheet=Sheet.NONE;s.notice=Notice("Task name copied")}
+                            MenuRow("Reschedule",I.ic_calendar_week){s.sheet=Sheet.PLAN_FOR}
+                            MenuRow("Set reminder",I.ic_bell){s.sheet=Sheet.SET_REMINDER}
+                            MenuRow("Earlier versions",I.ic_history){s.go(Page.EARLIER_VERSIONS)}
                             MenuRow("Move to Trash",I.ic_trash,danger=true){s.trash(t)}
                         }
                     }
-                    "Add step" -> StepEditor(s,s.fieldTask)
-                    "Allow task reminders?" -> NotificationAccess(s)
-                    "Choose project","Edit notes","Plan for","Deadline","Priority","Labels","Set reminder","Repeat",
-                    "Edit title","Add details","Add a property" -> TaskFields(s,b,s.fieldTask)
-                    else -> SettingsSheet(s,b)
+                    Sheet.ADD_STEP -> StepEditor(s,s.fieldTask)
+                    Sheet.ALLOW_TASK_REMINDERS -> NotificationAccess(s)
+                    Sheet.CHOOSE_PROJECT,Sheet.EDIT_NOTES,Sheet.PLAN_FOR,Sheet.DEADLINE,Sheet.PRIORITY,Sheet.LABELS,Sheet.SET_REMINDER,Sheet.REPEAT,
+                    Sheet.EDIT_TITLE,Sheet.ADD_DETAILS,Sheet.ADD_A_PROPERTY -> TaskFields(s,b,s.fieldTask)
+                    Sheet.TEXT_SIZE, Sheet.OPEN_ON, Sheet.WEEK_STARTS_ON, Sheet.SNOOZE_FOR, Sheet.TIME_ZONE -> SettingsSheet(s,b)
+                    Sheet.NONE -> Unit
                 }
             }
         }
@@ -94,12 +95,12 @@ import android.os.Build
 
 @Composable private fun TaskFields(s:Session,b:Book,t:Task){
     when(s.sheet){
-        "Edit title" -> {
+        Sheet.EDIT_TITLE -> {
             var title by rememberSaveable { mutableStateOf(t.title) }
             Field("Task title",title,{title=it.take(2000)},2);Gap()
             Action("Save title",enabled=title.isNotBlank()){s.applyField(t.copy(title=title.trim()),"Title edited")}
         }
-        "Choose project" -> {
+        Sheet.CHOOSE_PROJECT -> {
             Panel {
                 MenuRow("No project",I.ic_folder,value=if(t.project=="")"✓" else ""){s.applyField(t.copy(project=""),"Project removed")}
                 b.projects.filterNot { it.archived }.forEach { p ->
@@ -111,11 +112,11 @@ import android.os.Build
             }
             Hint("You can change the project after saving.")
         }
-        "Plan for","Deadline" -> DateFields(s,t)
-        "Priority" -> Choices(priorities,priorities[t.priority]){
+        Sheet.PLAN_FOR,Sheet.DEADLINE -> DateFields(s,t)
+        Sheet.PRIORITY -> Choices(priorities,priorities[t.priority]){
             s.applyField(t.copy(priority=priorities.indexOf(it)),"Priority changed")
         }
-        "Labels" -> {
+        Sheet.LABELS -> {
             var text by rememberSaveable {mutableStateOf(t.labels.joinToString(", "))}
             val labels=text.split(',').map { it.trim() }.filter(String::isNotBlank).distinct()
             Field("Separate labels with commas",text,{text=it.take(1200)})
@@ -130,9 +131,9 @@ import android.os.Build
             }
             Gap();Action("Apply labels"){s.applyField(t.copy(labels=labels),"Labels changed")}
         }
-        "Edit notes" -> NotesEditor(s,t)
-        "Set reminder" -> ReminderField(s,t)
-        "Repeat" -> {
+        Sheet.EDIT_NOTES -> NotesEditor(s,t)
+        Sheet.SET_REMINDER -> ReminderField(s,t)
+        Sheet.REPEAT -> {
             var frequency by rememberSaveable {mutableStateOf(t.repeat)}
             var every by rememberSaveable {mutableStateOf(t.every.toString())}
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)){
@@ -153,26 +154,26 @@ import android.os.Build
                 if (s.editing) {
                     MenuRow("Checklists", I.ic_list_check, "Use a starter or reuse your own steps") {
                         s.checklistIndex = -1
-                        s.sheet = "Checklists"
+                        s.sheet = Sheet.CHECKLISTS
                     }
                     Line(52)
                 }
-                MenuRow("Deadline",I.ic_flag,t.deadline.ifBlank{"Optional"}){s.sheet="Deadline"};Line(52)
-                MenuRow("Reminder",I.ic_bell,if(t.reminder>0)t.reminder.stamp(s.zone) else "Choose a date and time"){s.sheet="Set reminder"};Line(52)
-                MenuRow("Repeat",I.ic_repeat,t.repeat){s.sheet="Repeat"};Line(52)
-                MenuRow("Priority",I.ic_flag,value=priorities[t.priority]){s.sheet="Priority"};Line(52)
-                MenuRow("Labels",I.ic_tag,t.labels.joinToString(", ")){s.sheet="Labels"}
-                if(s.editing){Line(52);MenuRow("Notes and checklist",I.ic_note){s.sheet="Edit notes"}}
+                MenuRow("Deadline",I.ic_flag,t.deadline.ifBlank{"Optional"}){s.sheet=Sheet.DEADLINE};Line(52)
+                MenuRow("Reminder",I.ic_bell,if(t.reminder>0)t.reminder.stamp(s.zone) else "Choose a date and time"){s.sheet=Sheet.SET_REMINDER};Line(52)
+                MenuRow("Repeat",I.ic_repeat,t.repeat){s.sheet=Sheet.REPEAT};Line(52)
+                MenuRow("Priority",I.ic_flag,value=priorities[t.priority]){s.sheet=Sheet.PRIORITY};Line(52)
+                MenuRow("Labels",I.ic_tag,t.labels.joinToString(", ")){s.sheet=Sheet.LABELS}
+                if(s.editing){Line(52);MenuRow("Notes and checklist",I.ic_note){s.sheet=Sheet.EDIT_NOTES}}
             }
             if (s.editing && s.draftFor(s.draftKey)?.changed == true) {
-                Link("Discard draft", c.danger) { s.sheet="Discard draft?" }
+                Link("Discard draft", c.danger) { s.sheet=Sheet.DISCARD_DRAFT }
             }
-            Gap();Action(if(s.editing)"Back to draft" else "Back to task",soft=true){s.sheet=""}
+            Gap();Action(if(s.editing)"Back to draft" else "Back to task",soft=true){s.sheet=Sheet.NONE}
         }
     }
 }
 @Composable private fun DateFields(s:Session,t:Task?) {
-    val due=s.sheet=="Deadline"
+    val due=s.sheet==Sheet.DEADLINE
     val tasks=if(t==null)s.book.open.filter {it.id in s.selected.orEmpty()} else listOf(t)
     var date by rememberSaveable {mutableStateOf(if(due)t!!.deadline else t?.plan?:s.day.plusDays(1).toString())}
     val missed=tasks.filter { !due && it.deadline!="" && it.deadline<date }
@@ -196,7 +197,7 @@ import android.os.Build
     fun commit(){
         if(t==null){
             val ids=s.selected.orEmpty()
-            s.save(quantity(ids.size)+" moved",after={s.sheet="";s.selected=null}){it.move(ids,date)}
+            s.save(quantity(ids.size)+" moved",after={s.sheet=Sheet.NONE;s.selected=null}){it.move(ids,date)}
         } else if(due) s.applyField(t.copy(deadline=date),"Deadline changed")
         else s.applyField(t.copy(plan=date),"Plan changed")
     }
@@ -211,14 +212,14 @@ import android.os.Build
 @Composable private fun NotificationAccess(s:Session) {
     val context=LocalContext.current
     val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){
-        s.sheet=""
-        if(!it) s.go("Reminders")
+        s.sheet=Sheet.NONE
+        if(!it) s.go(Page.REMINDERS)
     }
     Hint("Android needs permission to show task notifications. Your list remains available with notifications off.")
     Gap()
     Action("Continue to Android"){
         if(Build.VERSION.SDK_INT>=33)permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        else { openNotificationSettings(context);s.sheet="" }
+        else { openNotificationSettings(context);s.sheet=Sheet.NONE }
     }
-    Link("Keep notifications off"){s.sheet=""}
+    Link("Keep notifications off"){s.sheet=Sheet.NONE}
 }

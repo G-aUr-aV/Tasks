@@ -31,7 +31,7 @@ fun Today(s: Session, b: Book, day: LocalDate) {
         item("sky") {
             DayHead(day, count, count + tasks.size, b.prefs,
                 onPlan = { s.openWeek(day) }, onProgress = { s.openWeek(day) },
-                onAppearance = { s.go("Appearance") })
+                onAppearance = { s.go(Page.APPEARANCE) })
         }
         if (tasks.isEmpty()) {
             item("empty") { OpenDay(s, b, count) }
@@ -78,7 +78,7 @@ fun Today(s: Session, b: Book, day: LocalDate) {
             }
         }
         if (b.tasks.isNotEmpty()) item("all") {
-            Box(Modifier.fillMaxWidth(), Alignment.Center) { Link("All tasks") { s.go("All tasks") } }
+            Box(Modifier.fillMaxWidth(), Alignment.Center) { Link("All tasks") { s.go(Page.ALL_TASKS) } }
         }
     }
 }
@@ -92,8 +92,8 @@ private fun OpenDay(s: Session, b: Book, count: Int) {
     if (count > 0) Empty(
         "All done for today", "You finished " + quantity(count) + ". See what’s ahead or keep the rest of today free.",
         I.ic_circle_check, "View Done"
-    ) { s.go("Done") }
-    else Empty("Your day is open", "Choose a task from your list or add something below.", I.ic_sprout, "Plan my day") { s.go("All tasks") }
+    ) { s.go(Page.DONE) }
+    else Empty("Your day is open", "Choose a task from your list or add something below.", I.ic_sprout, "Plan my day") { s.go(Page.ALL_TASKS) }
 }
 
 @Composable
@@ -107,7 +107,7 @@ fun TaskRow(s: Session, t: Task, modifier: Modifier = Modifier, divider: Boolean
     fun select() { s.selected = if (chosen) selection - t.id else selection.orEmpty() + t.id }
     val shape = if (selection != null) RoundedCornerShape(6.dp) else CircleShape
     val stroke = if (done) c.success else if (chosen) c.btn else color
-    val today = s.page == "Today"
+    val today = s.page == Page.TODAY
     Column(modifier.fillMaxWidth().background(if (chosen) c.soft else Color.Transparent)) {
         if (divider) Line(if (today) 62 else 52)
         Row(Modifier.fillMaxWidth().padding(start = if (today) 10.dp else 0.dp, end = if (today) 6.dp else 0.dp)) {
@@ -129,7 +129,7 @@ fun TaskRow(s: Session, t: Task, modifier: Modifier = Modifier, divider: Boolean
             }
             Space(4)
             if (selection == null) Box(Modifier.padding(top = 2.dp)) {
-                Hit(I.ic_dots, "Actions for " + t.title) { s.props(t, "Task actions") }
+                Hit(I.ic_dots, "Actions for " + t.title) { s.props(t, Sheet.TASK_ACTIONS) }
             }
         }
     }
@@ -139,7 +139,7 @@ fun TaskRow(s: Session, t: Task, modifier: Modifier = Modifier, divider: Boolean
 private fun TaskMetadata(s: Session, t: Task, project: Project?, color: Color) {
     val day = s.day
     val counts = remember(t.notes) { t.checks() }
-    val showPlan = s.page in listOf("Search", "All tasks", "Project") && t.plan.isNotEmpty() && t.open
+    val showPlan = s.page in listOf(Page.SEARCH, Page.ALL_TASKS, Page.PROJECT) && t.plan.isNotEmpty() && t.open
     if (project == null && counts.isEmpty() && !showPlan && t.deadline.isEmpty() && t.reminder == 0L &&
         t.repeat == "Never" && t.priority == 0 && t.done == 0L) return
     Gap(4)

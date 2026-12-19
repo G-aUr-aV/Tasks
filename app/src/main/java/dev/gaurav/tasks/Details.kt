@@ -31,13 +31,13 @@ fun ColumnScope.Details(s:Session,b:Book) {
             scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Task",task.title))) }
             s.notice=Notice("Task name copied")
         }
-        Hit(I.ic_dots,"Task actions",c.action) { s.props(task,"Task actions") }
+        Hit(I.ic_dots,"Task actions",c.action) { s.props(task,Sheet.TASK_ACTIONS) }
     }
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
         Column(Modifier.padding(horizontal=4.dp)) {
             Txt(task.title,28,700,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)
                 .clip(RoundedCornerShape(12.dp)).semantics { heading() }
-                .clickable(role=Role.Button,onClickLabel="Rename task") { s.props(task,"Edit title") }
+                .clickable(role=Role.Button,onClickLabel="Rename task") { s.props(task,Sheet.EDIT_TITLE) }
                 .padding(vertical=6.dp),lh=35)
             if (b.prefs.tracker.isNotEmpty()) {
                 issuePattern.findAll(task.title).map { it.value }.distinct().forEach { id ->
@@ -55,7 +55,7 @@ fun ColumnScope.Details(s:Session,b:Book) {
         Gap(14)
         Panel {
             MenuRow("Edit history",I.ic_history,"Last edit · "+task.updated.stamp(s.zone)) {
-                s.go("Earlier versions")
+                s.go(Page.EARLIER_VERSIONS)
             }
         }
         Gap(if(s.notice==null)24 else 108)
@@ -73,11 +73,11 @@ fun ColumnScope.Details(s:Session,b:Book) {
 private fun Properties(s:Session,b:Book,t:Task) {
     val project=b.project(t.project)
     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp), verticalArrangement=Arrangement.spacedBy(2.dp)) {
-        if(project == null) Chip("No project",I.ic_folder) { s.props(t,"Choose project") }
+        if(project == null) Chip("No project",I.ic_folder) { s.props(t,Sheet.CHOOSE_PROJECT) }
         else {
             val color=c.projects[project.color]
             Box(Modifier.widthIn(max=260.dp).heightIn(min=48.dp).clip(RoundedCornerShape(12.dp))
-                .clickable(role=Role.Button,onClickLabel="Change project") { s.props(t,"Choose project") },
+                .clickable(role=Role.Button,onClickLabel="Change project") { s.props(t,Sheet.CHOOSE_PROJECT) },
                 Alignment.Center) {
                 Row(Modifier.background(color.copy(.12f),RoundedCornerShape(12.dp)).padding(horizontal=10.dp,vertical=8.dp),
                     verticalAlignment=Alignment.CenterVertically) {
@@ -87,13 +87,13 @@ private fun Properties(s:Session,b:Book,t:Task) {
                 }
             }
         }
-        Chip(t.plan.dayLabel(s.day),I.ic_calendar_week) { s.props(t,"Plan for") }
-        if(t.deadline!="") Chip("Due "+t.deadline.dayLabel(s.day),I.ic_flag) { s.props(t,"Deadline") }
-        if(t.reminder>0) Chip(t.reminder.stamp(s.zone),I.ic_bell) { s.props(t,"Set reminder") }
-        if(t.repeat!="Never") Chip(t.repeat,I.ic_repeat) { s.props(t,"Repeat") }
-        if(t.priority>0) Chip(priorities[t.priority],I.ic_star) { s.props(t,"Priority") }
-        if(t.labels.isNotEmpty()) Chip(t.labels.joinToString(", "),I.ic_tag) { s.props(t,"Labels") }
-        Hit(I.ic_plus,"Add a property",c.action) { s.props(t,"Add a property") }
+        Chip(t.plan.dayLabel(s.day),I.ic_calendar_week) { s.props(t,Sheet.PLAN_FOR) }
+        if(t.deadline!="") Chip("Due "+t.deadline.dayLabel(s.day),I.ic_flag) { s.props(t,Sheet.DEADLINE) }
+        if(t.reminder>0) Chip(t.reminder.stamp(s.zone),I.ic_bell) { s.props(t,Sheet.SET_REMINDER) }
+        if(t.repeat!="Never") Chip(t.repeat,I.ic_repeat) { s.props(t,Sheet.REPEAT) }
+        if(t.priority>0) Chip(priorities[t.priority],I.ic_star) { s.props(t,Sheet.PRIORITY) }
+        if(t.labels.isNotEmpty()) Chip(t.labels.joinToString(", "),I.ic_tag) { s.props(t,Sheet.LABELS) }
+        Hit(I.ic_plus,"Add a property",c.action) { s.props(t,Sheet.ADD_A_PROPERTY) }
     }
 }
 
@@ -105,13 +105,13 @@ fun TaskNotes(s:Session, t:Task) {
         Column(Modifier.padding(horizontal=16.dp,vertical=8.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Txt("Notes",17,600,modifier=Modifier.weight(1f).semantics { heading() })
-                Hit(I.ic_pencil,"Edit notes",c.action) { s.props(t,"Edit notes") }
+                Hit(I.ic_pencil,"Edit notes",c.action) { s.props(t,Sheet.EDIT_NOTES) }
             }
             if (notes.isNotEmpty()) {
                 Markdown(notes)
                 Gap(14)
             } else if (checks.isEmpty()) {
-                Box(Modifier.fillMaxWidth().heightIn(min=48.dp).clickable { s.props(t,"Edit notes") },Alignment.CenterStart) {
+                Box(Modifier.fillMaxWidth().heightIn(min=48.dp).clickable { s.props(t,Sheet.EDIT_NOTES) },Alignment.CenterStart) {
                     Txt("Add notes, links or a checklist…",15,400,c.mut)
                 }
             }
@@ -138,7 +138,7 @@ fun TaskNotes(s:Session, t:Task) {
                 }
             }
             Row(Modifier.fillMaxWidth().heightIn(min=48.dp).clip(RoundedCornerShape(12.dp))
-                .clickable(role=Role.Button) { s.props(t,"Add step") },verticalAlignment=Alignment.CenterVertically) {
+                .clickable(role=Role.Button) { s.props(t,Sheet.ADD_STEP) },verticalAlignment=Alignment.CenterVertically) {
                 IconPic(I.ic_plus,21,c.action)
                 Space(12)
                 Txt("Add step",15,600,c.action)

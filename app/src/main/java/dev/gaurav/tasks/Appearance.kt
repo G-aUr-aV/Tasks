@@ -51,7 +51,7 @@ fun Appearance(s: Session, b: Book) {
         }
         Line(52)
         MenuRow("Text size", I.ic_type, value = scaleOptions.entries.firstOrNull { it.value == p.scale }?.key ?: "Device default") {
-            s.sheet = "Text size"
+            s.sheet = Sheet.TEXT_SIZE
         }
         Line(52)
         MenuRow("Reduce motion", I.ic_wind, "Instant progress changes", switch = p.reduced) {

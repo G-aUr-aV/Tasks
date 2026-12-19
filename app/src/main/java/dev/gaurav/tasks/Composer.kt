@@ -21,7 +21,7 @@ import dev.gaurav.tasks.R.drawable as I
 // Today, dated plans, projects and All tasks share one editor. The draft (including
 // its title) lives in Session while a property sheet or the project editor is open.
 @Composable
-fun Composer(s: Session, key: String = s.page) {
+fun Composer(s: Session, key: String) {
     val retained = s.draftFor(key)
     val draft = remember(key, s.day, retained) { retained ?: s.newDraft(key) }
     DisposableEffect(key, draft) {
@@ -34,9 +34,9 @@ fun Composer(s: Session, key: String = s.page) {
     var active by remember { mutableStateOf(false) }
     val expanded = active || draft.changed
     val enabled = task.title.isNotBlank() && !s.busy
-    fun edit(field: String) = s.draft(key, draft, field)
+    fun edit(field: Sheet) = s.draft(key, draft, field)
     fun submit() {
-        if (enabled) s.add(key, task) { fm.clearFocus() }
+        s.add(key,draft.task()) { fm.clearFocus() }
     }
 
     LaunchedEffect(s.focus) {
@@ -94,7 +94,7 @@ fun Composer(s: Session, key: String = s.page) {
                     Alignment.Center
                 ) { Txt("Add", 16, 700, if (enabled) c.action else c.mut) }
             } else {
-                Hit(I.ic_calendar_days, "Choose plan date") { edit("Plan for") }
+                Hit(I.ic_calendar_days, "Choose plan date") { edit(Sheet.PLAN_FOR) }
             }
         }
         if (expanded) {
@@ -102,24 +102,38 @@ fun Composer(s: Session, key: String = s.page) {
                 Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val projects=s.book.projects
+                val day=s.day
+                val suggestion=remember(task, projects, day) { captureHint(task,projects,day) }
+                val applied=draft.lastHint()
+                val scroll=rememberScrollState()
+                LaunchedEffect(suggestion?.label,applied?.label) {
+                    if(suggestion!=null || applied!=null) scroll.scrollTo(0)
+                }
                 Row(
-                    Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                    Modifier.weight(1f).horizontalScroll(scroll),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Chip(task.plan.dayLabel(s.day), I.ic_calendar_week) { edit("Plan for") }
+                    if (suggestion != null) {
+                        Chip(suggestion.label,I.ic_check,true) { draft.applyHint(suggestion,false) }
+                    }
+                    if (applied!=null) {
+                        Chip("Undo suggestion",I.ic_undo_2,true) { draft.applyHint(applied,true) }
+                    }
+                    Chip(task.plan.dayLabel(s.day), I.ic_calendar_week) { edit(Sheet.PLAN_FOR) }
                     if (task.notes.isNotEmpty()) {
                         val steps = remember(task.notes) { task.checks().size }
                         Chip(if (steps == 0) "Notes" else "$steps " + if(steps == 1) "step" else "steps",
-                            if(steps == 0) I.ic_note else I.ic_list_check) { edit("Edit notes") }
+                            if(steps == 0) I.ic_note else I.ic_list_check) { edit(Sheet.EDIT_NOTES) }
                     }
-                    Chip(s.book.project(task.project)?.name ?: "No project", I.ic_folder) { edit("Choose project") }
-                    if (task.deadline.isNotEmpty()) Chip("Due " + task.deadline.dayLabel(s.day), I.ic_flag) { edit("Deadline") }
-                    if (task.reminder > 0) Chip(task.reminder.clock(s.zone), I.ic_bell) { edit("Set reminder") }
-                    if (task.priority > 0) Chip(priorities[task.priority], I.ic_flag) { edit("Priority") }
-                    if (task.repeat != "Never") Chip(task.repeat, I.ic_repeat) { edit("Repeat") }
-                    if (task.labels.isNotEmpty()) Chip(task.labels.joinToString(), I.ic_tag) { edit("Labels") }
+                    Chip(s.book.project(task.project)?.name ?: "No project", I.ic_folder) { edit(Sheet.CHOOSE_PROJECT) }
+                    if (task.deadline.isNotEmpty()) Chip("Due " + task.deadline.dayLabel(s.day), I.ic_flag) { edit(Sheet.DEADLINE) }
+                    if (task.reminder > 0) Chip(task.reminder.clock(s.zone), I.ic_bell) { edit(Sheet.SET_REMINDER) }
+                    if (task.priority > 0) Chip(priorities[task.priority], I.ic_flag) { edit(Sheet.PRIORITY) }
+                    if (task.repeat != "Never") Chip(task.repeat, I.ic_repeat) { edit(Sheet.REPEAT) }
+                    if (task.labels.isNotEmpty()) Chip(task.labels.joinToString(), I.ic_tag) { edit(Sheet.LABELS) }
                 }
-                Hit(I.ic_dots, "Add details") { edit("Add details") }
+                Hit(I.ic_dots, "Add details") { edit(Sheet.ADD_DETAILS) }
             }
         }
     }

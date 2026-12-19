@@ -118,7 +118,7 @@ data class Book(
     fun validate(): Book {
         require(format == 1 && prefs.theme in displayModes)
         require(prefs.scale in 0.8f..1.6f && prefs.snooze in 1..1440)
-        require(prefs.start in listOf("Today","Upcoming","All tasks","Search","More"))
+        require(Page.starts.any { it.startId == prefs.start })
         require(prefs.tracker.isEmpty() || validTracker(prefs.tracker))
         prefs.zoneId()
         val folderIds = projects.map { it.id }.toSet()

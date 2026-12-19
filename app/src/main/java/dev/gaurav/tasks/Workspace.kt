@@ -18,7 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import dev.gaurav.tasks.R.drawable as I
 
-val tabs = listOf("Today", "Upcoming", "Search", "More")
+private val tabs = Page.tabs
 private val tabIcons = listOf(I.ic_sun, I.ic_calendar_week, I.ic_search, I.ic_dots)
 
 @Composable
@@ -38,11 +38,11 @@ fun Workspace(s: Session, b: Book) {
         }
     }
     val page = s.page
-    val dock = (page in tabs || page == "All tasks") && s.selected == null
+    val dock = (page in tabs || page == Page.ALL_TASKS) && s.selected == null
     val ime = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val fm = LocalFocusManager.current
-    LaunchedEffect(page, s.sheet) { if (s.sheet.isNotEmpty()) fm.clearFocus() }
-    BackHandler(s.pages.size > 1 || page != "Today" || s.selected != null) { s.back() }
+    LaunchedEffect(page, s.sheet) { if (s.sheet != Sheet.NONE) fm.clearFocus() }
+    BackHandler(s.pages.size > 1 || page != Page.TODAY || s.selected != null) { s.back() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rail = maxWidth >= 680.dp && maxHeight >= 380.dp
         val small = maxHeight < 430.dp
@@ -51,7 +51,7 @@ fun Workspace(s: Session, b: Book) {
             Column(Modifier.widthIn(max = 620.dp).fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
                     holder.SaveableStateProvider(s.contentKey) {
-                        if (page == "Today") Today(s,b,today) else PageContent(s,b,today)
+                        PageContent(s,b,today)
                     }
                     s.notice?.let { NoticeBar(s, it, Modifier.align(Alignment.BottomCenter)) }
                 }
@@ -66,7 +66,7 @@ fun Workspace(s: Session, b: Book) {
             }
         }
     }
-    if (s.sheet.isNotEmpty()) SheetContent(s, b)
+    if (s.sheet != Sheet.NONE) SheetContent(s, b)
     if (s.error.isNotBlank()) {
         fun dismiss() { s.error = ""; s.retry = null }
         AlertDialog(
@@ -108,17 +108,18 @@ private fun NoticeBar(s: Session, notice: Notice, modifier: Modifier) {
 
 @Composable
 private fun Dock(s: Session, rail: Boolean) {
-    val selected = if (s.page == "All tasks") "More" else s.page
+    val selected = if (s.page == Page.ALL_TASKS) Page.MORE else s.page
     @Composable
-    fun Item(i: Int, label: String, modifier: Modifier) {
-        val active = label == selected
+    fun Item(i: Int, tab: Page, modifier: Modifier) {
+        val label=tab.title
+        val active = tab == selected
         val large = LocalDensity.current.fontScale > 1.6f
         val caption = if (label == "Upcoming" && compact) "Next" else label
         val color = if (active) c.btn else c.mut
         Column(
             modifier.heightIn(min = 76.dp).clip(RoundedCornerShape(16.dp))
                 .semantics { this.selected = active
-                    if (large || caption != label) contentDescription = label }.clickable(role = Role.Tab) { s.home(label) }
+                    if (large || caption != label) contentDescription = label }.clickable(role = Role.Tab) { s.home(tab) }
                 .padding(vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center

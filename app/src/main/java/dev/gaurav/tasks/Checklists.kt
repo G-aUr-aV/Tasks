@@ -41,16 +41,16 @@ fun Welcome(s: Session, prefs: Preferences) {
                 MenuRow(item.name, item.icon, value = "${item.items.size} steps", iconColor = c.projects[index]) {
                     s.checklistIndex = index
                     val draft = s.draftFor("Today") ?: s.newDraft("Today")
-                    s.draft("Today",draft,"Checklists")
+                    s.draft("Today",draft,Sheet.CHECKLISTS)
                 }
             }
         }
         Gap(12)
-        Section("Pick a scene", "Customize") { s.go("Appearance") }
+        Section("Pick a scene", "Customize") { s.go(Page.APPEARANCE) }
         SceneStrip(prefs) { choice -> s.preferences { copy(world = choice.id) } }
         Gap(12)
         Box(Modifier.fillMaxWidth(), Alignment.Center) {
-            Link("Restore from a backup") { s.go("Data and recovery") }
+            Link("Restore from a backup") { s.go(Page.DATA_AND_RECOVERY) }
         }
     }
 }
@@ -98,7 +98,7 @@ fun ChecklistPicker(s: Session, b: Book) {
         Action("Use checklist", enabled = notes.length <= 80000) {
             if (draft.input.text.isBlank()) draft.input.edit { replace(0,length,item.name.take(2000)) }
             draft.update(draft.fields.copy(notes=notes))
-            s.sheet = ""
+            s.sheet = Sheet.NONE
         }
         Box(Modifier.fillMaxWidth(),Alignment.Center) { Link("Other checklists") { index = -1 } }
     }

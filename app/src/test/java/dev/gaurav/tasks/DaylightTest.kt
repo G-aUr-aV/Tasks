@@ -142,7 +142,7 @@ class DaylightTest {
         Assert.assertFalse(session.recovery.config.configured)
         ui.onNodeWithContentDescription("Back").performClick()
         click("Google Drive backup")
-        Assert.assertEquals("Google Drive backup",session.page)
+        Assert.assertEquals(Page.GOOGLE_DRIVE_BACKUP,session.page)
     }
     @Test fun calendarChangeQueuesAndDisconnectCancelsWithoutRemovingTasks() {
         fixture()
@@ -177,7 +177,7 @@ class DaylightTest {
         ui.runOnIdle {
             session.recovery.preview=other
             session.recovery.source="Test file"
-            session.go("Review restore")
+            session.go(Page.REVIEW_RESTORE)
         }
         capture("restore")
         click("Replace and restore")
@@ -458,5 +458,51 @@ class DaylightTest {
         Assert.assertEquals(time.plusMinutes(15).toInstant().toEpochMilli(),item.reminder)
         Assert.assertEquals("- [ ] Find last month’s statement",item.notes)
         Assert.assertFalse(session.book.prefs.notifications)
+    }
+
+    @Test fun dateSuggestionCanBeIgnoredAppliedOrUndone() {
+        fixture()
+        val field=ui.onNodeWithContentDescription("Task title")
+        val title="Send the files tomorrow"
+        field.performTextInput(title)
+        capture("suggestion")
+        click("Plan for Tue 15 Dec")
+        ui.onNodeWithText("Send the files").assertIsDisplayed()
+        click("Undo suggestion")
+        ui.onNodeWithText(title).assertIsDisplayed()
+        click("Add")
+        val literal=session.book.tasks.first { it.title==title }
+        Assert.assertEquals(session.day.toString(),literal.plan)
+        field.performTextInput("Test on Friday")
+        click("Plan for Fri 18 Dec")
+        click("Add")
+        val planned=session.book.tasks.first { it.title=="Test" }
+        Assert.assertEquals("2026-12-18",planned.plan)
+        field.performTextInput("Find a sketchbook #Studio")
+        click("Use #Studio")
+        click("Add")
+        val task=session.book.tasks.single { it.title=="Find a sketchbook" }
+        Assert.assertEquals("Studio",session.book.project(task.project)?.name)
+    }
+    @Test fun fastCheckboxChangesMergeAndStaleEditorsDoNotOverwriteNewNotes() {
+        fixture()
+        val task=session.book.tasks[1]
+        ui.runOnIdle {
+            session.toggleStep(task,1)
+            session.toggleStep(task,2)
+        }
+        ready()
+        val changed=session.book.task(task.id)!!
+        Assert.assertTrue(changed.checks().all { it.groupValues[1]=="x" })
+        ui.runOnIdle { session.props(changed,Sheet.EDIT_NOTES) }
+        ready()
+        ui.onNodeWithContentDescription("Notes and checklist").performTextReplacement("A local draft")
+        runBlocking { session.store.change { it.put(changed.copy(notes="Updated in another window")) } }
+        ready()
+        click("Save notes")
+        Assert.assertEquals("Updated in another window",session.book.task(task.id)!!.notes)
+        Assert.assertTrue(session.error.isNotBlank())
+        click("Close")
+        ui.onNodeWithText("A local draft").assertExists()
     }
 }

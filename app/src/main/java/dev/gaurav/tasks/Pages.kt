@@ -8,30 +8,39 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 
+/** Keep scrolling local to the screen. Each newly declared destination must choose a host. */
 @Composable
 fun PageContent(s: Session,b: Book,today: LocalDate) {
-    val padding = if (compact) 12.dp else 16.dp
+    val padding = if (s.page == Page.TODAY) 0.dp else if (compact) 12.dp else 16.dp
     Column(Modifier.fillMaxSize().padding(horizontal=padding)) {
         when (s.page) {
-            "Task details" -> Details(s,b)
-            "Focus" -> Focus(s,b)
-            "Planner" -> WeekPlanner(s,b,today)
-            "All tasks" -> AllTasks(s,b,today)
-            "Upcoming" -> Upcoming(s,b,today)
-            "Search" -> Search(s,b)
-            "Done" -> Done(s,b,today)
-            "Trash" -> Trash(s,b)
-            "Project" -> ProjectPage(s,b)
-            "Projects", "Archived projects" -> ProjectDirectory(s,b,s.page == "Archived projects")
-            else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(bottom=if(s.notice!=null)86.dp else 32.dp)) {
-                when (s.page) {
-                    "More" -> More(s,b)
-                    "New project","Edit project" -> ProjectEditor(s,b)
-                    "Earlier versions","Review changes" -> TaskHistory(s,b)
-                    else -> Settings(s,b)
-                }
-            }
+            Page.TODAY -> Today(s,b,today)
+            Page.TASK_DETAILS -> Details(s,b)
+            Page.FOCUS -> Focus(s,b)
+            Page.PLANNER -> WeekPlanner(s,b,today)
+            Page.ALL_TASKS -> AllTasks(s,b,today)
+            Page.UPCOMING -> Upcoming(s,b,today)
+            Page.SEARCH -> Search(s,b)
+            Page.DONE -> Done(s,b,today)
+            Page.TRASH -> Trash(s,b)
+            Page.PROJECT -> ProjectPage(s,b)
+            Page.PROJECTS, Page.ARCHIVED_PROJECTS -> ProjectDirectory(s,b,s.page == Page.ARCHIVED_PROJECTS)
+            Page.MORE -> ScrollingPage(s) { More(s,b) }
+            Page.NEW_PROJECT, Page.EDIT_PROJECT -> ScrollingPage(s) { ProjectEditor(s,b) }
+            Page.EARLIER_VERSIONS, Page.REVIEW_CHANGES -> ScrollingPage(s) { TaskHistory(s,b) }
+            Page.SETTINGS, Page.APPEARANCE, Page.PLANNING, Page.REMINDERS, Page.ISSUE_LINKS ->
+                ScrollingPage(s) { Settings(s,b) }
+            Page.GOOGLE_CALENDAR -> ScrollingPage(s) { CalendarScreen(s,b) }
+            Page.GOOGLE_DRIVE_BACKUP, Page.BACKUP_PASSWORD, Page.BACKUP_OPTIONS, Page.DATA_AND_RECOVERY,
+            Page.LOCAL_BACKUPS, Page.VERSION_HISTORY, Page.SAVE_BACKUP_FILE, Page.EXPORT_AS_JSON,
+            Page.RESTORE_A_BACKUP, Page.UNLOCK_BACKUP, Page.REVIEW_RESTORE, Page.CONNECT_GOOGLE_DRIVE,
+            Page.FIND_YOUR_BACKUPS -> ScrollingPage(s) { DataPages(s,b) }
         }
     }
+}
+
+@Composable
+private fun ScrollingPage(s:Session, content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        .padding(bottom=if(s.notice!=null)86.dp else 32.dp)) { content() }
 }

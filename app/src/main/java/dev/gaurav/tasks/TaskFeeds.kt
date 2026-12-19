@@ -43,7 +43,7 @@ fun Upcoming(s: Session, b: Book, today: LocalDate) {
         Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Txt("${selected.size} selected",16,600,modifier = Modifier.weight(1f))
             Space(6)
-            Action("Move " + quantity(selected.size),Modifier,enabled=selected.isNotEmpty()) { s.sheet="Move tasks" }
+            Action("Move " + quantity(selected.size),Modifier,enabled=selected.isNotEmpty()) { s.sheet=Sheet.MOVE_TASKS }
         }
     }
     Feed(s) {
@@ -76,7 +76,7 @@ fun AllTasks(s: Session, b: Book, today: LocalDate) {
     val filter = s.filter
     val groups = remember(b.tasks, today, filter) { b.groupOpen(today,filter) }
     Head("All tasks", if (s.pages.size > 1) s::back else null) {
-        Hit(I.ic_list_filter,"Filter tasks",c.action) { s.sheet="Filter tasks" }
+        Hit(I.ic_list_filter,"Filter tasks",c.action) { s.sheet=Sheet.FILTER_TASKS }
     }
     if (filter != TaskFilter.ALL) Section(filter.title,"Clear filter") { s.filter=TaskFilter.ALL }
     key(filter) {

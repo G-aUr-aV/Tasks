@@ -20,7 +20,7 @@ fun ColumnScope.Focus(s: Session,b: Book) {
     }
     val task=queue.firstOrNull()
     Head("Focus",s::back) {
-        if(task!=null) Hit(I.ic_dots,"Task actions") { s.props(task,"Task actions") }
+        if(task!=null) Hit(I.ic_dots,"Task actions") { s.props(task,Sheet.TASK_ACTIONS) }
     }
     if(task==null) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
