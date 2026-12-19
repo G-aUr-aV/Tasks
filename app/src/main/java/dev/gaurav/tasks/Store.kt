@@ -79,15 +79,18 @@ class Store(private val context: Context) {
                 if (expected!=null && before!=expected) throw StaleData()
                 val after = transform(before).validate()
                 if (before!=after) {
-                    val old = before.rows()
-                    val new = after.rows()
+                    // Appearance changes never have to encode a user's entire history.
+                    val prefsOnly = before.copy(prefs = after.prefs) == after
+                    val old = if (prefsOnly) emptyMap() else before.rows()
+                    val new = if (prefsOnly) mapOf("prefs" to codec.encodeToString(after.prefs)) else after.rows()
                     if (safety) snapshot(before,true)
                     db.runInTransaction {
                         (old.keys-new.keys).forEach { db.records().remove(it) }
                         db.records().write(new.filter { old[it.key]!=it.value }.map { Record(it.key,it.value) })
                     }
                     _book.value=after
-                    runCatching { Alerts.update(context,before,after) }
+                    if (!prefsOnly || before.prefs.notifications != after.prefs.notifications)
+                        runCatching { Alerts.update(context,before,after) }
                     if(before.tasks!=after.tasks || before.prefs.zone!=after.prefs.zone)
                         runCatching { CalendarSettings(context).enqueue() }
                     if (!safety) runCatching { snapshot(after,false) }

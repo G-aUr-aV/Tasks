@@ -34,7 +34,7 @@ import dev.gaurav.tasks.R.drawable as I
 
 @Composable fun Field(label:String,value:String,onChange:(String)->Unit,lines:Int=1,
     hint:String="",keyboard:KeyboardType=KeyboardType.Text) {
-    OutlinedTextField(value,onChange,Modifier.fillMaxWidth().background(c.glass.copy(.6f),RoundedCornerShape(16.dp)),
+    OutlinedTextField(value,onChange,Modifier.fillMaxWidth().background(c.panel,RoundedCornerShape(16.dp)),
         label={Txt(label,14,500,c.mut)},placeholder={ if(hint.isNotBlank())Txt(hint,15,400,c.mut) },
         singleLine=lines==1,minLines=lines,maxLines=if(lines>1) Int.MAX_VALUE else 1,
         keyboardOptions=KeyboardOptions(keyboardType=keyboard,
@@ -105,7 +105,7 @@ import dev.gaurav.tasks.R.drawable as I
 
 @Composable fun PasswordField(label:String, state:TextFieldState) {
     var visible by remember { mutableStateOf(false) }
-    OutlinedSecureTextField(state,Modifier.fillMaxWidth().background(c.glass.copy(.6f),RoundedCornerShape(16.dp)),
+    OutlinedSecureTextField(state,Modifier.fillMaxWidth().background(c.panel,RoundedCornerShape(16.dp)),
         label={Txt(label,14,500,c.mut)},
         textObfuscationMode=if(visible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
         trailingIcon={ Hit(if(visible)I.ic_eye_off else I.ic_eye,if(visible)"Hide password" else "Show password"){visible=!visible} },

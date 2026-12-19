@@ -7,6 +7,9 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.*
 
 data class Notice(val text:String, val action:String="Undo", val click:(()->Unit)?=null)
@@ -17,7 +20,9 @@ class Session(app:Application): AndroidViewModel(app) {
     override fun onCleared() { recovery.forget() }
     val book get()=requireNotNull(store.book.value)
     var failed by mutableStateOf(false)
-    var busy by mutableStateOf(false)
+    private val writes = Mutex()
+    private var pendingWrites by mutableIntStateOf(0)
+    val busy get() = pendingWrites > 0
     var notice by mutableStateOf<Notice?>(null)
     var pages by mutableStateOf(listOf("Today"))
     val page get()=pages.last()
@@ -28,35 +33,93 @@ class Session(app:Application): AndroidViewModel(app) {
     var filter by mutableStateOf("All")
     var projectId by mutableStateOf("")
     var projectDone by mutableStateOf(false)
+    var weekDay by mutableStateOf<LocalDate?>(null)
+    var focusQueue by mutableStateOf<List<String>>(emptyList())
+    private val projectKey get() = "Project:$projectId"
+    val contentKey get() = when (page) {
+        "Project" -> projectKey
+        "Task details" -> "Task:${target?.id}"
+        else -> page
+    }
+    val captureKey get() = when {
+        selected != null -> null
+        page == "Project" && !projectDone -> projectKey
+        page == "Planner" -> "Plan:${weekDay ?: day}"
+        page == "Today" || page == "Upcoming" || page == "All tasks" -> page
+        else -> null
+    }
+    fun openWeek(date: LocalDate) {
+        weekDay = date
+        go("Planner")
+    }
+    fun startFocus(tasks: List<Task>) {
+        focusQueue = tasks.map { it.id }
+        go("Focus")
+    }
+    fun focusDraft(key: String) {
+        draftKey = key
+        focus++
+    }
     var projectDraft by mutableStateOf(Project())
     var target by mutableStateOf<Task?>(null)
     var version by mutableStateOf<Version?>(null)
-    var drafts = mutableStateMapOf<String,Task>()
+    private val drafts = mutableStateMapOf<String, CaptureDraft>()
+    fun newDraft(key: String): CaptureDraft = CaptureDraft(initial(key))
+    fun draftFor(key: String) = drafts[key]
+    fun keepDraft(key: String, draft: CaptureDraft) {
+        drafts[key] = draft
+    }
+    fun dropEmptyDraft(key: String, draft: CaptureDraft) {
+        if (!(editing && draftKey == key && page == "New project") && !draft.changed && drafts[key] === draft) drafts.remove(key)
+    }
+    fun resetDrafts() {
+        drafts.clear()
+        draftKey = ""
+    }
     var projectFromPicker by mutableStateOf(false)
+    var checklistIndex = -1
+    fun discardDraft() {
+        drafts.remove(draftKey)
+        draftKey = ""
+        sheet = ""
+    }
     var draftKey by mutableStateOf("")
     var error by mutableStateOf("")
     var retry: (() -> Unit)?=null
     var focus by mutableIntStateOf(0)
-    var pendingOpen by mutableStateOf("")
+    private var started = false
+    private var pendingOpen: (() -> Unit)? = null
+    fun open(action: String?, id: String?) {
+        val route: () -> Unit = {
+            when {
+                action == "dev.gaurav.tasks.CAPTURE" -> { home(); focusDraft("Today") }
+                action == "dev.gaurav.tasks.PLAN" -> { home(); openWeek(day) }
+                id != null -> book.task(id)?.takeIf { it.trash == 0L }?.let { home(); details(it) }
+            }
+        }
+        if (started) route() else pendingOpen = route
+    }
     var fixedTime by mutableStateOf<ZonedDateTime?>(null)
     val zone get()=book.prefs.zoneId()
     fun now() = fixedTime ?: ZonedDateTime.now(zone)
     val day get()=now().toLocalDate()
-    val current get()=target?.let { book.task(it.id) } ?: target
+    val current get()=target?.let { book.task(it.id) }
     val editing get()=draftKey.isNotEmpty()
-    val fieldTask get()=if(editing) drafts[draftKey]!! else current!!
+    val fieldTask get()=if(editing) drafts.getValue(draftKey).task() else current!!
     fun initial(key:String=page) = Task(plan=when(key){
         "Today" -> day.toString()
         "Upcoming" -> day.plusDays(1).toString()
-        else -> ""
-    },project=if(key.startsWith("Project:")) projectId else "")
+        else -> if (key.startsWith("Plan:")) key.removePrefix("Plan:") else ""
+    }, project=if(key.startsWith("Project:")) key.removePrefix("Project:") else "")
     fun start() {
         failed=false
         viewModelScope.launch {
             try {
                 val value=store.load()
                 pages=listOf(value.prefs.start)
-                if(pendingOpen.isNotEmpty()) book.task(pendingOpen)?.let(::details)
+                started = true
+                pendingOpen?.invoke()
+                pendingOpen = null
                 rollover()
             } catch (_:Exception) { failed=true }
         }
@@ -67,8 +130,8 @@ class Session(app:Application): AndroidViewModel(app) {
         val ids=book.open.filter { it.plan.isNotEmpty() && it.plan<day.toString() }.map { it.id }.toSet()
         if(ids.isNotEmpty()) save(undo=false) { it.move(ids,day.toString()) }
     }
-    fun go(name:String) { recovery.error="";sheet=""; pages=pages+name }
-    fun home(name:String="Today") { sheet=""; selected=null; pages=listOf(name); draftKey=""; target=null }
+    fun go(name:String) { recovery.error="";notice=null;sheet=""; pages=pages+name }
+    fun home(name:String="Today") { notice=null;sheet=""; selected=null; pages=listOf(name); draftKey=""; target=null }
     fun back() {
         recovery.error=""
         if(page=="Backup options"||page=="Unlock backup"||page=="Local backups") recovery.forget()
@@ -81,9 +144,22 @@ class Session(app:Application): AndroidViewModel(app) {
     }
     fun details(t:Task) { target=t; draftKey=""; go("Task details") }
     fun props(t:Task,name:String){target=t;draftKey="";sheet=name}
-    fun draft(key:String,t:Task,name:String) { draftKey=key; drafts[key]=t; sheet=name }
+    fun draft(key: String, draft: CaptureDraft, name: String) {
+        draftKey = key
+        keepDraft(key, draft)
+        sheet = name
+    }
+    fun planDraft(date: String) {
+        val draft = drafts.getOrPut(page) { newDraft(page) }
+        draft.update(draft.fields.copy(plan = date))
+        focusDraft(page)
+    }
+    fun putDraftInProject(id: String) {
+        val draft = drafts.getValue(draftKey)
+        draft.update(draft.fields.copy(project = id))
+    }
     fun applyField(t:Task,reason:String,then:()->Unit={}) {
-        if(editing) { drafts[draftKey]=t;sheet="";then() }
+        if(editing) { drafts.getValue(draftKey).update(t);sheet="";then() }
         else {
             val prior=current
             save(after={ target=t;sheet="";then() }) {
@@ -93,44 +169,86 @@ class Session(app:Application): AndroidViewModel(app) {
         }
     }
     fun openProject(p:Project) { projectDone=false; projectId=p.id;go("Project") }
-    fun save(message:String="",undo:Boolean=message.isNotBlank(),safety:Boolean=false,
-             after:()->Unit={}, edit:(Book)->Book) {
-        if (busy) return
-        busy=true
-        notice=null
-        val before=book
+    /** Queue field-level changes so a second tap never overwrites the previous setting. */
+    fun preferences(then: () -> Unit = {}, update: Preferences.() -> Preferences) {
+        val openSheet = sheet
+        save(rebase = true, after = {
+            if (openSheet.isNotEmpty() && sheet == openSheet) sheet = ""
+            then()
+        }) { it.copy(prefs = it.prefs.update()) }
+    }
+
+    // Whole-list actions compare against the exact list the user approved. Only edits
+    // that check their own target or transform the latest value opt in to rebasing.
+    fun save(message: String = "", undo: Boolean = message.isNotBlank(), safety: Boolean = false,
+             after: () -> Unit = {}, rebase: Boolean = false, edit: (Book) -> Book) {
+        val expected = if (rebase) null else book
+        val destination = contentKey
+        pendingWrites++
+        notice = null
         viewModelScope.launch {
-            try {
-                val saved=store.change(before,safety,edit)
-                busy=false
-                if(message.isNotBlank()) notice=if(undo) Notice(message,if(safety)"Undo restore" else "Undo"){
-                    if(book!=saved) notice=Notice("The list has changed. Review it before undoing.")
-                    else save(if(safety)"Previous list restored" else "Undone",false,after={ if(safety)home() }) { before }
-                } else Notice(message)
+            writes.withLock {
+                var before = book
+                val saved = try {
+                    store.change(expected, safety) { current ->
+                        before = current
+                        edit(current)
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: StaleData) {
+                    retry = null
+                    error = "Your list changed. Reopen the task to see its latest version."
+                    return@withLock
+                } catch (_: Exception) {
+                    error = "Your draft is still here. Check free space on this phone and try again."
+                    retry = {
+                        if (book == before && destination == contentKey) save(message, undo, safety, after, rebase, edit)
+                        else notice = Notice("Your list changed. Reopen the task.")
+                    }
+                    return@withLock
+                } finally {
+                    pendingWrites--
+                }
                 after()
-            } catch (_:StaleData) {
-                busy=false; error="Your list changed. Reopen the task to see its latest version."
-            } catch (_:Exception) {
-                busy=false
-                error="Your draft is still here. Check free space on this phone and try again."
-                retry={ if(book==before) save(message,undo,safety,after,edit) else notice=Notice("Your list changed. Reopen the task.") }
+                if (message.isNotBlank()) {
+                    notice = if (undo && before != saved) undoNotice(message, before, saved, safety)
+                        else Notice(message)
+                }
             }
         }
     }
+
+    private fun undoNotice(message: String, before: Book, saved: Book, restore: Boolean) =
+        Notice(message, if (restore) "Undo restore" else "Undo") {
+            if (book != saved) notice = Notice("The list has changed. Review it before undoing.")
+            else save(if (restore) "Previous list restored" else "Undone", undo = false, after = {
+                if (restore) home()
+                else if (page == "Task details" && target?.let { before.task(it.id) } == null) back()
+            }) { before }
+        }
     fun add(key:String,t:Task,then:()->Unit) {
-        if(t.title.isBlank()) return
+        if(t.title.isBlank() || busy) return
         val item=t.copy(id=uid(),title=t.title.trim(),created=System.currentTimeMillis())
-        save("Task added",false,after={drafts.remove(key);sheet="";then()}) { it.put(item) }
+        save("Task added", rebase=true, after={
+            drafts.remove(key)
+            if (key == captureKey) {
+                draftKey=""
+                sheet=""
+                then()
+            }
+        }) { it.put(item) }
     }
     fun toggle(t:Task) {
         val timestamp = now().toInstant().toEpochMilli()
-        save(if(t.done==0L)"Task completed" else "Task reopened",after={sheet="";if(page=="Task details")back()}) {
+        save(rebase=true, message=if(t.done==0L)"Task completed" else "Task reopened",after={sheet="";if(page=="Task details" && target?.id==t.id)back()}) {
             if(it.task(t.id)!=t) throw StaleData()
             it.toggle(t, timestamp)
         }
     }
     fun trash(t:Task) {
-        save(if(t.trash==0L)"Moved to Trash" else "Task restored",after={sheet="";if(page=="Task details")back()}) {
+        save(rebase=true, message=if(t.trash==0L)"Moved to Trash" else "Task restored",after={sheet="";if(page=="Task details" && target?.id==t.id)back()}) {
+            if (it.task(t.id) != t) throw StaleData()
             it.put(t.copy(trash=if(t.trash==0L)System.currentTimeMillis() else 0),"Trash changed")
         }
     }

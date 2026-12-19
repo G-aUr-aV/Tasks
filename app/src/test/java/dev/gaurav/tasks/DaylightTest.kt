@@ -87,6 +87,23 @@ class DaylightTest {
         click("More")
         capture("more")
     }
+    @Test fun finishFromTheListAndUndo() {
+        fixture()
+        runBlocking { session.store.change { it.copy(prefs=it.prefs.copy(theme="Dark")) } }
+        ready()
+        val before = session.book
+        ui.onNodeWithText("3 of 10 done").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Complete Pay electricity bill").performClick()
+        ready()
+        ui.onNodeWithText("4 of 10 done").assertIsDisplayed()
+        ui.onNodeWithText("Draft the hero copy for the landing page").assertIsDisplayed()
+        capture("completed")
+        Assert.assertEquals(6, runBlocking { Store(ui.activity.application).load() }.open.size)
+        click("Undo")
+        Assert.assertEquals(before, session.book)
+        ui.onNodeWithContentDescription("Complete Pay electricity bill").assertIsDisplayed()
+    }
+
     @Test fun todayDesign() {
         fixture()
         ui.onNodeWithText("Pay electricity bill").assertIsDisplayed()
@@ -232,5 +249,115 @@ class DaylightTest {
         ui.onNodeWithText("Before · title edited").performClick()
         click("Restore this version")
         ui.onNodeWithText("Pay electricity bill").assertIsDisplayed()
+    }
+
+    @Test fun changeScenesAndReopen() {
+        fixture()
+        val original = session.book
+        ui.onNodeWithContentDescription("Appearance").performClick()
+        click("Dark")
+        capture("gallery")
+        for (world in World.entries) {
+            ui.onNodeWithText(world.title).performScrollTo().performClick()
+            ready()
+            Assert.assertEquals(world.id, session.book.prefs.world)
+            ui.onNodeWithText(world.title).assertIsSelected()
+        }
+        click("Christmas")
+        click("Pure black")
+        ui.onNodeWithText("Show artwork").performScrollTo().performClick()
+        ready()
+        ui.onNodeWithText("Reduce motion").performScrollTo().performClick()
+        ready()
+        ui.onNodeWithText("View Today").performScrollTo().performClick()
+        ready()
+        capture("minimal")
+        val expected = original.prefs.copy(theme="Pure black",world="christmas",scenery=false,reduced=true)
+        Assert.assertEquals(expected,runBlocking { Store(ui.activity.application).load() }.prefs)
+        Assert.assertEquals(original.copy(prefs=expected),session.book)
+    }
+
+    @Test fun preferenceTapsAreAppliedInOrder() {
+        fixture()
+        val original = session.book
+        ui.runOnIdle {
+            session.preferences { copy(theme="Dark") }
+            session.preferences { copy(world="dunes") }
+            session.preferences { copy(world="reef") }
+            session.preferences { copy(reduced=!reduced) }
+        }
+        ready()
+        val expected = original.prefs.copy(theme="Dark",world="reef",reduced=true)
+        Assert.assertEquals(expected,runBlocking { Store(ui.activity.application).load() }.prefs)
+        Assert.assertEquals(original.copy(prefs=expected),session.book)
+    }
+    @Test fun illustratedScenesInBothModes() {
+        fixture()
+        for (world in World.entries) for (mode in listOf("Light","Dark")) {
+            ui.runOnIdle { session.preferences { copy(theme=mode,world=world.id) } }
+            ready()
+            ui.onNodeWithContentDescription("Complete Pay electricity bill").assertIsDisplayed()
+            capture(world.id + "-" + mode.lowercase())
+        }
+    }
+
+    @Test fun checklistsAreOptInAndDraftCanBeDiscarded() {
+        ready()
+        ui.onNodeWithText("Morning reset").performScrollTo().performClick()
+        ready()
+        ui.onNodeWithText("Drink a glass of water").assertIsDisplayed()
+        capture("checklist-preview")
+        click("Use checklist")
+        Assert.assertTrue(session.book.tasks.isEmpty())
+        ui.onNodeWithContentDescription("Task title").performTextReplacement("Start the day")
+        click("Add")
+        val task=session.book.tasks.single()
+        Assert.assertEquals("Start the day",task.title)
+        Assert.assertEquals(3,task.checks().size)
+        click(task.title)
+        click("Drink a glass of water")
+        ui.onNodeWithText("1 of 3").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Back").performClick()
+        ui.onNodeWithContentDescription("Task title").performTextInput("My next routine")
+        ui.onNodeWithContentDescription("Add details").performClick()
+        click("Checklists")
+        ui.onNode(hasText("Start the day") and hasText("3 steps")).performScrollTo().performClick()
+        click("Use checklist")
+        Assert.assertEquals("My next routine",session.draftFor("Today")!!.task().title)
+        Assert.assertTrue(session.draftFor("Today")!!.fields.checks().all { it.groupValues[1]==" " })
+        ui.onNodeWithContentDescription("Add details").performClick()
+        ui.onNodeWithText("Discard draft").performScrollTo().performClick()
+        click("Discard draft")
+        ui.onNodeWithText("My next routine").assertDoesNotExist()
+        Assert.assertEquals(1,session.book.tasks.size)
+    }
+
+    @Test fun launcherActionsKeepDraftAndDoNotWriteTasks() {
+        fixture()
+        val before = session.book
+        ui.onNodeWithContentDescription("Task title").performTextInput("Test a shortcut")
+        click("More")
+        ui.runOnIdle { session.open("dev.gaurav.tasks.CAPTURE",null) }
+        ui.onNodeWithContentDescription("Task title").assertIsFocused()
+        ui.onNodeWithText("Test a shortcut").assertIsDisplayed()
+        ui.runOnIdle { session.open("dev.gaurav.tasks.PLAN",null) }
+        ui.onNodeWithText("Planner").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Back").performClick()
+        ui.onNodeWithText("Test a shortcut").assertIsDisplayed()
+        Assert.assertEquals(before,session.book)
+    }
+
+    @Test fun renderLauncherMark() {
+        ready()
+        ui.runOnIdle {
+            val icon = requireNotNull(ui.activity.getDrawable(R.mipmap.ic_launcher))
+            val image = Bitmap.createBitmap(192,192,Bitmap.Config.ARGB_8888)
+            icon.setBounds(0,0,192,192)
+            icon.draw(Canvas(image))
+            val file=File("build/reports/daylight/launcher.png")
+            file.parentFile?.mkdirs()
+            file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG,100,it) }
+            image.recycle()
+        }
     }
 }

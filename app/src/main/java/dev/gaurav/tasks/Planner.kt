@@ -29,7 +29,8 @@ data class Preferences(
     val theme: String = "System", val scale: Float = 1f, val reduced: Boolean = false,
     val zone: String = "", val sunday: Boolean = false, val carry: Boolean = true,
     val start: String = "Today", val snooze: Int = 10, val tracker: String = "",
-    val notifications: Boolean = true
+    val notifications: Boolean = true,
+    val world: String = "skyway", val scenery: Boolean = true
 ) {
     fun zoneId(): ZoneId = if (zone.isEmpty()) ZoneId.systemDefault() else ZoneId.of(zone)
 }
@@ -37,7 +38,7 @@ data class Preferences(
 @Serializable
 data class Project(
     val id: String = uid(), val name: String = "", val description: String = "",
-    val color: Int = 0, val archived: Boolean = false
+    val color: Int = 0, val archived: Boolean = false, val symbol: String = ""
 )
 
 @Serializable
@@ -114,7 +115,7 @@ data class Book(
             versions=history)
     }
     fun validate(): Book {
-        require(format == 1 && prefs.theme in listOf("System","Light","Dark"))
+        require(format == 1 && prefs.theme in displayModes)
         require(prefs.scale in 0.8f..1.6f && prefs.snooze in 1..1440)
         require(prefs.start in listOf("Today","Upcoming","All tasks","Search","More"))
         require(prefs.tracker.isEmpty() || validTracker(prefs.tracker))
@@ -139,3 +140,17 @@ fun validTracker(template: String) = runCatching {
     "{key}" in template && uri.scheme=="https" && !uri.host.isNullOrEmpty() && uri.userInfo==null
 }.getOrDefault(false)
 
+
+/** The daily list and drill-down use identical inclusion and ordering rules. */
+data class Agenda(val open: List<Task>, val done: List<Task>) {
+    val total get() = open.size + done.size
+}
+
+fun Book.agenda(date: LocalDate, today: LocalDate): Agenda {
+    val iso = date.toString()
+    val zone = prefs.zoneId()
+    val pending = tasks.filter { t ->
+        if (date == today) t.today(today) else t.open && (t.plan == iso || t.deadline == iso)
+    }.sortedWith(compareByDescending<Task> { it.priority }.thenByDescending { it.created })
+    return Agenda(pending, finished.filter { it.done.at(zone).toLocalDate() == date })
+}

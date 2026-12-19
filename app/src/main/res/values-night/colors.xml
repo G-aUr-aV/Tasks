@@ -1,0 +1,5 @@
+<resources>
+    <bool name="lightStatus">false</bool>
+    <color name="launchSurface">#101329</color>
+    <color name="launchAccent">#FFCA79</color>
+</resources>

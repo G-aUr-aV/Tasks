@@ -57,6 +57,12 @@ import android.os.Build
                     "Filter tasks" -> Choices(listOf("All","High priority","Has deadline","Overdue","No project","Reminders","Repeating"),s.filter){
                         s.filter=it;s.sheet=""
                     }
+                    "Checklists" -> ChecklistPicker(s, b)
+                    "Discard draft?" -> {
+                        Hint("This will clear the title, notes and dates you haven’t saved.")
+                        Action("Discard draft",danger = true,click = s::discardDraft)
+                        Link("Keep editing") { s.sheet="" }
+                    }
                     "Move tasks" -> DateFields(s,null)
                     "Archive project" -> {
                         Hint("Archive ${s.projectDraft.name}? Open tasks stay in All tasks. You can restore the project later.")
@@ -144,12 +150,22 @@ import android.os.Build
         }
         else -> {
             Panel {
+                if (s.editing) {
+                    MenuRow("Checklists", I.ic_list_check, "Use a starter or reuse your own steps") {
+                        s.checklistIndex = -1
+                        s.sheet = "Checklists"
+                    }
+                    Line(52)
+                }
                 MenuRow("Deadline",I.ic_flag,t.deadline.ifBlank{"Optional"}){s.sheet="Deadline"};Line(52)
                 MenuRow("Reminder",I.ic_bell,if(t.reminder>0)t.reminder.stamp(s.zone) else "Choose a date and time"){s.sheet="Set reminder"};Line(52)
                 MenuRow("Repeat",I.ic_repeat,t.repeat){s.sheet="Repeat"};Line(52)
                 MenuRow("Priority",I.ic_flag,value=priorities[t.priority]){s.sheet="Priority"};Line(52)
                 MenuRow("Labels",I.ic_tag,t.labels.joinToString(", ")){s.sheet="Labels"}
                 if(s.editing){Line(52);MenuRow("Notes and checklist",I.ic_note){s.sheet="Edit notes"}}
+            }
+            if (s.editing && s.draftFor(s.draftKey)?.changed == true) {
+                Link("Discard draft", c.danger) { s.sheet="Discard draft?" }
             }
             Gap();Action(if(s.editing)"Back to draft" else "Back to task",soft=true){s.sheet=""}
         }

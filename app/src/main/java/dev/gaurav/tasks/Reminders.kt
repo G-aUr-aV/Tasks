@@ -4,9 +4,13 @@ import android.app.*
 import android.content.*
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import kotlinx.coroutines.*
+
+private fun android.content.res.Configuration.isNight() =
+    uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
 
 private const val CHANNEL="task-alerts"
 fun notificationsAllowed(ctx:Context):Boolean {
@@ -60,6 +64,7 @@ object Alerts {
             .putExtra("task",t.id),MASK)
         val text=listOfNotNull(b.project(t.project)?.name,t.reminder.stamp(b.prefs.zoneId())).joinToString("  ·  ")
         val notification=NotificationCompat.Builder(ctx,CHANNEL).setSmallIcon(R.drawable.ic_circle_check)
+            .setColor(b.prefs.palette(ctx.resources.configuration.isNight()).btn.toArgb())
             .setContentTitle(t.title).setContentText(text).setAutoCancel(true).setContentIntent(open)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setCategory(NotificationCompat.CATEGORY_REMINDER)
             .addAction(0,"Done",pending(ctx,"done",t))

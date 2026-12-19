@@ -78,11 +78,8 @@ import dev.gaurav.tasks.R.drawable as I
     val uri=LocalUriHandler.current
     val checks=t.checks()
     val notes=checkPattern.replace(t.notes,"").trim()
-    val count=b.finished.count { it.done.at(s.zone).toLocalDate()==s.day }
-    if(s.pages.dropLast(1).lastOrNull()=="Today")
-        DayHead(s.day,count,count+b.tasks.count { it.today(s.day) },b.prefs.reduced)
-    else Gap(12)
-    Panel(high=true,focus=true,r=24){
+    Gap(12)
+    Panel(focus=true,r=24){
         Row(Modifier.fillMaxWidth().padding(horizontal=5.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
             Hit(I.ic_arrow_left,"Back",c.action,s::back)
             Txt("Task details",14,600,c.mut,Modifier.weight(1f))
@@ -135,7 +132,7 @@ import dev.gaurav.tasks.R.drawable as I
         }
         Gap(8);Line()
         FlowRow(Modifier.fillMaxWidth().padding(18.dp),horizontalArrangement=Arrangement.SpaceBetween){
-            Action(if(t.done==0L)"Complete" else "Reopen",Modifier.widthIn(min=153.dp),icon=I.ic_check,sun=true){s.toggle(t)}
+            Action(if(t.done==0L)"Complete" else "Reopen",Modifier.widthIn(min=153.dp),icon=I.ic_check){s.toggle(t)}
             Row(Modifier.heightIn(min=48.dp),verticalAlignment=Alignment.CenterVertically){
                 Dot(c.success,8);Space();Txt(if(s.busy)"Saving…" else "Saved",13,500,c.mut)
             }
@@ -173,7 +170,7 @@ val priorities=listOf("None","Low","Medium","High")
             selection=TextRange(start+left.length,end+left.length)
         }
     }
-    Panel(high=true,focus=true){
+    Panel(focus=true){
         BasicTextField(value,Modifier.fillMaxWidth().heightIn(min=165.dp,max=340.dp).padding(17.dp)
             .semantics {contentDescription="Notes and checklist"},textStyle=style(16,400,lh=25),cursorBrush=SolidColor(c.action),
             decorator={inner -> if(value.text.isEmpty())Txt("Write notes or add checklist items…",15,400,c.mut);inner()})

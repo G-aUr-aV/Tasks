@@ -348,7 +348,7 @@ val dataRoutes=setOf("Google Drive backup","Backup password","Backup options","D
             val calendar=CalendarSettings(LocalContext.current)
             if(calendar.enabled) Hint("Dated tasks in this backup will sync to Google Tasks for ${calendar.owner}. Disconnect Google Calendar in Settings first to keep them on this phone.")
             Gap(24);Action("Replace and restore",danger=true,enabled=!busy) {
-                s.save("Backup restored",safety=true,after={s.drafts.clear();s.home();r.forget()}){copy}
+                s.save("Backup restored",safety=true,after={s.resetDrafts();s.home();r.forget()}){copy}
             }
             CenterLink("Cancel"){s.back()}
         }

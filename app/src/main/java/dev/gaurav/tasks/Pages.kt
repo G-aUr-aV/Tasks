@@ -34,6 +34,8 @@ import dev.gaurav.tasks.R.drawable as I
 
 @Composable fun OtherPage(s:Session,b:Book) {
     when(s.page) {
+        "Planner" -> WeekPlanner(s,b)
+        "Focus" -> Focus(s,b)
         "More" -> More(s,b)
         "All tasks" -> AllTasks(s,b)
         "Upcoming" -> Upcoming(s,b)
@@ -60,30 +62,30 @@ import dev.gaurav.tasks.R.drawable as I
 @Composable fun Upcoming(s:Session,b:Book) {
     val selected=s.selected
     val groups=b.open.filter { it.plan>s.day.toString() }.groupBy { it.plan }.toSortedMap()
-    Head("Upcoming") { if(selected!=null) Link("Cancel"){s.selected=null} }
+    Head("Upcoming") {
+        if (selected != null) Link("Cancel") { s.selected = null }
+        else Hit(I.ic_calendar_days,"Open planner",c.action) { s.openWeek(s.day.plusDays(1)) }
+    }
     if(selected==null) {
-        Composer(s)
         Gap(9)
         if(groups.isNotEmpty()) Section(if(groups.lastKey()<=s.day.plusDays(7).toString())"Next 7 days" else "Planned tasks","Select tasks"){s.selected=emptySet()}
     } else {
         Section("${selected.size} selected")
         Action("Move "+quantity(selected.size),enabled=selected.isNotEmpty(),icon=I.ic_calendar_week) { s.sheet="Move tasks" }
     }
-    if(groups.isEmpty()) Empty("No upcoming plans","Add a task for tomorrow or choose a date above.",I.ic_calendar_week)
+    if(groups.isEmpty()) Empty("No upcoming plans","Add a task for tomorrow or choose a date below.",I.ic_calendar_week)
     groups.forEach { (date,items) ->
         Gap(8)
         val d=date.date()
         Section(if(d==s.day.plusDays(1))"Tomorrow  ·  "+d.label("EEE d MMM") else d.label(if(d.year==s.day.year)"EEEE d MMM" else "EEE d MMM yyyy"),
             if(selected==null)"Add task" else null) {
-            s.drafts[s.page]=(s.drafts[s.page]?:s.initial()).copy(plan=date)
-            s.draftKey=s.page;s.focus++
+            s.planDraft(date)
         }
         TaskList(s,items)
     }
 }
 @Composable fun AllTasks(s:Session,b:Book) {
     Head("All tasks"){ Hit(I.ic_list_filter,"Filter tasks"){s.sheet="Filter tasks"} }
-    Composer(s)
     val day=s.day.toString()
     val open=b.open.filter { t -> when(s.filter) {
         "High priority" -> t.priority==3
@@ -104,7 +106,7 @@ import dev.gaurav.tasks.R.drawable as I
 }
 @Composable fun Search(s:Session,b:Book) {
     Head("Search")
-    Panel(high=true,r=19){
+    Panel(r=19){
         Row(Modifier.heightIn(min=60.dp).padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically) {
             IconPic(I.ic_search,24); Space(10)
             BasicTextField(s.search,Modifier.weight(1f).semantics {contentDescription="Search tasks"},
@@ -193,10 +195,9 @@ fun Session.newProject(){
             if(p.description.isNotEmpty()) Hint(p.description)
             Gap();Tabs(listOf("Open","Done"),if(s.projectDone)"Done" else "Open"){s.projectDone=it=="Done"}
             Gap()
-            if(!s.projectDone){Composer(s,"Project:"+p.id);Gap(20)}
             val list=if(s.projectDone)done else open
             if(list.isEmpty())Empty(if(s.projectDone)"Nothing completed yet" else "No tasks yet",
-                if(s.projectDone)"Finished tasks will appear here." else "Add a task above. This project is already selected.",I.ic_leaf)
+                if(s.projectDone)"Finished tasks will appear here." else "Add a task below. This project is already selected.",I.ic_leaf)
             else TaskList(s,list)
         }
         "New project","Edit project" -> {
@@ -229,7 +230,7 @@ fun Session.newProject(){
                     s.back()
                     if(fresh) {
                         if(s.projectFromPicker && s.editing)
-                            s.drafts[s.draftKey]=s.drafts.getValue(s.draftKey).copy(project=p.id)
+                            s.putDraftInProject(p.id)
                         else if(s.projectFromPicker) { val t=s.current!!;s.applyField(t.copy(project=p.id),"Project changed") }
                         else s.openProject(item)
                     }

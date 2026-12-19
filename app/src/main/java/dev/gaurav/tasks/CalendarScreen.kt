@@ -71,7 +71,7 @@ import dev.gaurav.tasks.R.drawable as I
 
     Head("Google Calendar",s::back)
     val count=b.open.count { it.calendarDate(s.zone)!=null }
-    Panel(high=true) {
+    Panel {
         Column(Modifier.padding(18.dp)) {
             Meta(I.ic_calendar_days,if(connected)"Google Tasks  ·  Connected" else "Google Tasks  ·  Off")
             Gap(12)
