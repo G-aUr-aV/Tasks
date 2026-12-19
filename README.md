@@ -1,10 +1,12 @@
 # Tasks · Little Worlds
 
-[![Android checks](https://github.com/G-aUr-aV/Tasks/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/G-aUr-aV/Tasks/actions/workflows/android.yml)
-
 Plan a day on Android, see your week and work through one task at a time. Each completed task moves a star across the illustration on Today. Choose a scene, change it daily or hide the artwork to see a longer list.
 
-Tasks 2.0 runs on Android 8.0 or later. Your list lives on the phone in Room. You can use every planning feature offline without an account. The Android app and [Todo](https://github.com/G-aUr-aV/ToDo) have separate lists.
+[![Download the signed Tasks APK for Android](docs/download-apk.svg)](https://github.com/G-aUr-aV/Tasks/releases/download/v2.0.0/Tasks-2.0.0.apk)
+
+**v2.0.0** · Android 8.0 or later · [SHA-256 checksum](https://github.com/G-aUr-aV/Tasks/releases/download/v2.0.0/Tasks-2.0.0.apk.sha256) · [Latest release](https://github.com/G-aUr-aV/Tasks/releases/latest)
+
+Your list stays on your phone. You can use every planning feature offline without an account. The Android app and [Todo](https://github.com/G-aUr-aV/ToDo) have separate lists.
 
 [Themes](docs/themes.md) · [Design](DESIGN.md) · [Privacy](docs/privacy.md) · [Development](docs/development.md) · [Changelog](docs/Changelog.md) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
 
@@ -19,7 +21,13 @@ Android UI tests supply the fictional tasks. See [Today in daylight](docs/screen
 
 ## Install
 
-Build a signed APK using the release instructions below and open it on Android. CI uses temporary keys and does not publish installable builds. To run the debug version on a test emulator with JDK 21, Android SDK 37.2 and build tools 37.0.0, use the included Gradle wrapper.
+Open the downloaded APK on your Android device. If you have the signed 1.0.1 release, choose **Update** to keep your tasks. If Android reports a signing conflict, save a protected backup before uninstalling.
+
+### Run a debug build
+
+[![Android checks](https://github.com/G-aUr-aV/Tasks/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/G-aUr-aV/Tasks/actions/workflows/android.yml)
+
+To run the debug version on a test emulator with JDK 21, Android SDK 37.2 and build tools 37.0.0, use the included Gradle wrapper.
 
 ```sh
 ./gradlew :app:installDebug
