@@ -14,6 +14,25 @@ python3 -m unittest discover -s tools -p 'test_*.py'
 
 Unit tests use synthetic data and simulated Google responses. Robolectric captures screens in `app/build/reports/daylight`. Use an x86-64 environment for native graphics tests if your host lacks compatible libraries. No Google login or signing key is needed for these checks.
 
+## Where a change belongs
+
+The source files below live under [dev.gaurav.tasks](../app/src/main/java/dev/gaurav/tasks). Android UI tests use a shared fixture under the [test source set](../app/src/test/java/dev/gaurav/tasks).
+
+| Change | Implementation | Checks |
+| --- | --- | --- |
+| Add a scene or adjust colors | `ThemeCatalog.kt` and [the scene recipe](themes.md) | `ThemeTest`, `SceneLegibilityTest`, `AppearanceTest`, `tools/test_themes.py` |
+| Change an image crop, animation or typography | `SceneImage.kt`, `Scenery.kt`, `TasksTheme.kt` | Light, dark, compact, 200%, landscape, tablet and completion captures |
+| Add a screen or sheet | `Navigation.kt`, then the exhaustive hosts in `Pages.kt` or `Sheets.kt` | Open, dismiss, navigate back and check list position |
+| Edit capture and suggestions | `CaptureDraft.kt`, `CaptureHint.kt`, `Composer.kt` | `CaptureTest` covers accept, undo, ignore, multiple adds and retained drafts |
+| Change scheduling or search | `Agenda.kt`, `Recurrence.kt`, `Search.kt` | `AgendaTest`, `PlannerTest`, `PlanningFlowTest` and the widget |
+| Persist or undo a change | `Session.kt`, `Store.kt`, `RecordChanges.kt` | `RecordChangesTest`, `StoreTest`, archive tests, reinstall and upgrade |
+| Change backup screens | `RecoveryPages.kt`, `DrivePages.kt`, `PasswordForm.kt` | Restore preview, cancellation, safety copy, undo and file round trip |
+| Change launcher behavior | `TodayWidget.kt`, `WidgetPreview.kt`, XML resources and `Session.open` | Widget views, app actions and a launcher on an emulator |
+
+Keep data operations on the immutable `Book`. Whole-list edits compare the saved snapshot with the one used for the action. A rebased edit must check its target or safely transform the most recent value. Store validates the result, writes the row changes in one Room transaction, and publishes only after commit. The database is still schema 1. Preferences and project symbols use defaults so existing JSON rows can load. Keep serialized names, record keys and old archive fixtures compatible.
+
+For a visual regression test, use the fixed planning date from `WorkspaceFixture`. Name captures for the state being checked, wait for the data and scene to settle, then assert the saved data after navigation or reload. `TASKS_CAPTURE_MOTION=1 ./gradlew :app:testReleaseUnitTest --rerun --tests '*AppearanceTest.completionMotion*'` exports each scene’s light and dark completion frames under `app/build/reports/daylight/motion`. Leave that variable unset for ordinary runs.
+
 ## Pull requests
 
 [Android checks](https://github.com/G-aUr-aV/Tasks/actions/workflows/android.yml) verifies the wrapper, lint, release tests, APK policy, disposable signature, alignment and bundle assembly. Hosted emulators run the [reinstall and reminder checks](Verification.md#automated-checks) on APIs 35, 36 and 37. The emulator script is intended for isolated CI instances.

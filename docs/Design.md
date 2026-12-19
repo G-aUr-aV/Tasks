@@ -1,13 +1,17 @@
-# Daylight · 14 December 2026
+# Little Worlds on Android
 
-Approved source in Tasks - Daylight.fig and Tasks - Walkthrough.html. At 412 × 892 dp with a 32 dp top inset, [Today](https://www.figma.com/design/wDV3wRSmxRiW2QElcv5Ry5?node-id=1-6) places its arc at (254,39) 136 × 76, composer at (16,126) 380 × 108, seven-task panel at (16,285) and dock at (10,803) 392 × 68. Subtract system bars when comparing app content. Use Geist 37/45 bold for Today, 16/22 medium titles and 13/20 metadata. At 19:30 with three tasks done and seven open, the sun should be 30% along the arc. Keep the arc and count legible at large text.
+Start with the current [design system](../DESIGN.md) and the [scene recipe](themes.md). [Today](screenshots/night.png), [Appearance](screenshots/gallery.png), [Focus](screenshots/focus.png) and [Planner](screenshots/planner.png) are native Android UI test renders.
 
-Check an empty launch through quick capture, process reopening and completion with Undo. Cancelling an edit or failed save must preserve the saved version. Bulk moving must keep fixed dates. Wrong backup passwords must fail before replacement. Restoring an older copy must be reversible.
+## How to compare the same day
 
-Assets adapted from G-aUr-aV/ToDo, Geist and Lucide. License notices in this directory.
+Open the release UI test captures in `app/build/reports/daylight`. For the 412 × 892 dp fixture the planning clock reads Monday 14 December 2026 at 19:30 in Asia/Kolkata. The images omit system bars. The ten tasks are fictional. A modal sheet or dialog capture shows its own window.
 
-Other approved references include [Night](https://www.figma.com/design/wDV3wRSmxRiW2QElcv5Ry5?node-id=1-1049), [Empty](https://www.figma.com/design/wDV3wRSmxRiW2QElcv5Ry5?node-id=1-1232), [Details](https://www.figma.com/design/wDV3wRSmxRiW2QElcv5Ry5?node-id=1-2066) and [Drive](https://www.figma.com/design/wDV3wRSmxRiW2QElcv5Ry5?node-id=1-6968).
+Compare `night.png` with `completed.png`. Completing the first task should move the star from three to four, place the next task at the head of the list, and expose Undo without obscuring the input. Undo restores the original count. Check the matching light view, the 320 dp large-text fixture, landscape and tablet. Capture instructions and test commands are in [development](development.md).
 
-Native graphics tests draw the activity without Android status or navigation bars. The reference draws them into the artwork. At 412 dp the composer starts at y=94 in app content, equivalent to 126 including the 32 dp sample status bar. Task titles wrap on the same lines in Today and Night. Shadows, anti-aliasing and sky falloff vary by renderer. Android’s sheet draws in its own window. The calendar capture shows that window only. Large text uses a progress line and wraps metadata. Drive adds file actions for devices without Google Play services.
+## References
 
-The standalone Tasks - Design review.html pairs nine Figma frames with native captures and shows the two new Calendar states side by side. Calendar is an addition to the approved design. Its connection, status, explanation and disconnect confirmation follow the Drive settings flow. The connected screen is a test fixture. The empty state and restore preview explain how optional sharing changes what leaves the phone.
+[Daily Reminders](https://github.com/G-aUr-aV/daily-reminders) and [expense-tracker](https://github.com/G-aUr-aV/expense-tracker) informed the illustrated scenes and the decision to keep quick entry close. The date offer takes inspiration from [Todoist Quick Add](https://www.todoist.com/help/todoist/features/use-task-quick-add-in-todoist-va4Lhpzz). Here a tap is required before any words are removed. Planning and deadlines stay separate, a distinction also explored by [Things](https://culturedcode.com/things/support/articles/4001304/).
+
+## Earlier design
+
+The original [Daylight design](https://www.figma.com/design/wDV3wRSmxRiW2QElcv5Ry5) documents version 1.0. The old name survives in database, portable backup, Google list and test-output identifiers for compatibility. Keep the license notices for [Todo](Todo-LICENSE), [Geist](OFL-Geist.txt) and [Lucide](Lucide-LICENSE).

@@ -8,6 +8,12 @@ Tasks, notes, checklists, projects, trash and history are stored in app-private 
 
 Reminder notifications can show a task title, project and time. Android controls what appears on a locked screen. Use system notification settings to limit previews. Copying a title puts it on the system clipboard.
 
+### Launcher and drafts
+
+Pinning Today lets the Android launcher display the date, completed and total counts, and the current scene. The widget opens Today or focuses quick entry. It receives no task title, task ID or note. Removing the widget leaves the list intact.
+
+Date and project suggestions run locally on the words in the editor. An unsaved draft stays in memory while navigating or rotating the screen. Save it before force-stopping the app. Device keyboards and clipboard history have their own settings.
+
 ## What leaves the phone
 
 | Action | Data and destination |

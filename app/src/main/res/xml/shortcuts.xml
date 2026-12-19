@@ -1,0 +1,12 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="capture" android:icon="@drawable/shortcut_add"
+        android:shortcutShortLabel="@string/capture_shortcut">
+        <intent android:action="dev.gaurav.tasks.CAPTURE" android:targetPackage="dev.gaurav.tasks"
+            android:targetClass="dev.gaurav.tasks.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="week" android:icon="@drawable/shortcut_week"
+        android:shortcutShortLabel="@string/plan_shortcut">
+        <intent android:action="dev.gaurav.tasks.PLAN" android:targetPackage="dev.gaurav.tasks"
+            android:targetClass="dev.gaurav.tasks.MainActivity" />
+    </shortcut>
+</shortcuts>

@@ -8,134 +8,214 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 val codec = Json { encodeDefaults = true }
+
 fun uid() = UUID.randomUUID().toString()
-fun LocalDate.label(pattern: String = "d MMM") = format(DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH))
+
+fun LocalDate.label(pattern: String = "d MMM") =
+    format(DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH))
+
 fun String.date(): LocalDate = LocalDate.parse(this)
-fun String.dayLabel(day: LocalDate): String = when (this) {
-    "" -> "No date"
-    day.toString() -> "Today"
-    day.plusDays(1).toString() -> "Tomorrow"
-    else -> date().label(if (day.year == date().year) "d MMM" else "d MMM yyyy")
-}
+
+fun String.dayLabel(day: LocalDate): String =
+    when (this) {
+        "" -> "No date"
+        day.toString() -> "Today"
+        day.plusDays(1).toString() -> "Tomorrow"
+        else -> date().label(if (day.year == date().year) "d MMM" else "d MMM yyyy")
+    }
+
 fun Long.at(zone: ZoneId) = Instant.ofEpochMilli(this).atZone(zone)
-fun Long.stamp(zone: ZoneId) = at(zone).format(DateTimeFormatter.ofPattern("d MMM yyyy  ·  HH:mm",Locale.ENGLISH))
+
+fun Long.stamp(zone: ZoneId) =
+    at(zone).format(DateTimeFormatter.ofPattern("d MMM yyyy  ·  HH:mm", Locale.ENGLISH))
+
 fun Long.clock(zone: ZoneId) = at(zone).format(DateTimeFormatter.ofPattern("HH:mm"))
+
 val checkPattern = Regex("""(?m)^[ \t]*[-*] \[([xX ])] (.+)$""")
 val issuePattern = Regex("""\b[A-Z][A-Z0-9]+-\d+\b""")
+val priorities = listOf("None", "Low", "Medium", "High")
 val intervals = listOf("Never", "Daily", "Weekly", "Monthly", "Yearly")
 
 @Serializable
 data class Preferences(
-    val theme: String = "System", val scale: Float = 1f, val reduced: Boolean = false,
-    val zone: String = "", val sunday: Boolean = false, val carry: Boolean = true,
-    val start: String = "Today", val snooze: Int = 10, val tracker: String = "",
-    val notifications: Boolean = true
+    val theme: DisplayMode = DisplayMode.SYSTEM,
+    val scale: Float = 1f,
+    val reduced: Boolean = false,
+    val zone: String = "",
+    val sunday: Boolean = false,
+    val carry: Boolean = true,
+    val start: String = "Today",
+    val snooze: Int = 10,
+    val tracker: String = "",
+    val notifications: Boolean = true,
+    val world: String = "skyway",
+    val scenery: Boolean = true,
+    val rotationStart: String = "",
 ) {
     fun zoneId(): ZoneId = if (zone.isEmpty()) ZoneId.systemDefault() else ZoneId.of(zone)
 }
 
 @Serializable
 data class Project(
-    val id: String = uid(), val name: String = "", val description: String = "",
-    val color: Int = 0, val archived: Boolean = false
+    val id: String = uid(),
+    val name: String = "",
+    val description: String = "",
+    val color: Int = 0,
+    val archived: Boolean = false,
+    val symbol: String = "",
 )
 
 @Serializable
 data class Task(
-    val id: String = uid(), val title: String = "", val project: String = "",
-    val plan: String = "", val deadline: String = "", val notes: String = "",
-    val labels: List<String> = emptyList(), val priority: Int = 0,
-    val reminder: Long = 0, val repeat: String = "Never", val every: Int = 1,
-    val done: Long = 0, val trash: Long = 0,
-    val updated: Long = System.currentTimeMillis(), val created: Long = updated,
-    val follows: String = ""
+    val id: String = uid(),
+    val title: String = "",
+    val project: String = "",
+    val plan: String = "",
+    val deadline: String = "",
+    val notes: String = "",
+    val labels: List<String> = emptyList(),
+    val priority: Int = 0,
+    val reminder: Long = 0,
+    val repeat: String = "Never",
+    val every: Int = 1,
+    val done: Long = 0,
+    val trash: Long = 0,
+    val updated: Long = System.currentTimeMillis(),
+    val created: Long = updated,
+    val follows: String = "",
 ) {
-    val open get() = trash == 0L && done == 0L
-    fun today(day: LocalDate) = open && (plan.isNotEmpty() && plan <= day.toString() ||
-        deadline.isNotEmpty() && deadline <= day.toString())
+    val open
+        get() = trash == 0L && done == 0L
+
+    fun today(day: LocalDate) =
+        open &&
+            (plan.isNotEmpty() && plan <= day.toString() ||
+                deadline.isNotEmpty() && deadline <= day.toString())
+
     fun checks() = checkPattern.findAll(notes).toList()
+
     fun check(index: Int): Task {
         val match = checks()[index].groups[1]!!
-        return copy(notes=notes.replaceRange(match.range, if (match.value==" ") "x" else " "))
-    }
-    fun advance(date: LocalDate): LocalDate = when (repeat) {
-        "Daily" -> date.plusDays(every.toLong())
-        "Weekly" -> date.plusWeeks(every.toLong())
-        "Monthly" -> date.plusMonths(every.toLong())
-        "Yearly" -> date.plusYears(every.toLong())
-        else -> date
-    }
-    fun next(now: Long, zone: ZoneId): Task {
-        val day = now.at(zone).toLocalDate()
-        val origin = plan.ifEmpty { day.toString() }.date()
-        var next = advance(origin)
-        while (next <= day) next = advance(next)
-        val shift = next.toEpochDay() - origin.toEpochDay()
-        return copy(id=uid(), follows=id, plan=next.toString(), created=now, updated=now, done=0,
-            deadline=if (deadline.isEmpty()) "" else deadline.date().plusDays(shift).toString(),
-            reminder=if (reminder==0L) 0 else reminder.at(zone).plusDays(shift).toInstant().toEpochMilli(),
-            notes=checkPattern.replace(notes) { "- [ ] " + it.groupValues[2] })
+        return copy(notes = notes.replaceRange(match.range, if (match.value == " ") "x" else " "))
     }
 }
+
 @Serializable data class Version(val task: Task, val reason: String)
 
 @Serializable
 data class Book(
-    val format: Int = 1, val tasks: List<Task> = emptyList(), val projects: List<Project> = emptyList(),
-    val versions: List<Version> = emptyList(), val prefs: Preferences = Preferences()
+    val format: Int = 1,
+    val tasks: List<Task> = emptyList(),
+    val projects: List<Project> = emptyList(),
+    val versions: List<Version> = emptyList(),
+    val prefs: Preferences = Preferences(),
 ) {
-    val open get() = tasks.filter { it.open }
-    val finished get() = tasks.filter { it.done != 0L && it.trash == 0L }.sortedByDescending { it.done }
-    val removed get() = tasks.filter { it.trash != 0L }.sortedByDescending { it.trash }
+    val open
+        get() = tasks.filter { it.open }
+
+    val finished
+        get() = tasks.filter { it.done != 0L && it.trash == 0L }.sortedByDescending { it.done }
+
+    val removed
+        get() = tasks.filter { it.trash != 0L }.sortedByDescending { it.trash }
+
     fun task(id: String) = tasks.find { it.id == id }
+
     fun project(id: String) = projects.find { it.id == id }
-    fun put(p: Project) = copy(projects=projects.filterNot { it.id==p.id } + p)
+
+    fun put(p: Project) = copy(projects = projects.filterNot { it.id == p.id } + p)
+
     fun put(t: Task, reason: String = "Task edited", now: Long = System.currentTimeMillis()): Book {
         val old = task(t.id)
         if (old == t) return this
-        val v = if (old == null) versions else
-            listOf(Version(old,reason)) + versions.filter { it.task.id==t.id }.take(29) +
-                versions.filterNot { it.task.id==t.id }
-        return copy(tasks=listOf(t.copy(updated=now)) + tasks.filterNot { it.id == t.id }, versions=v)
+        val v =
+            if (old == null) versions
+            else
+                listOf(Version(old, reason)) +
+                    versions.filter { it.task.id == t.id }.take(29) +
+                    versions.filterNot { it.task.id == t.id }
+        return copy(
+            tasks = listOf(t.copy(updated = now)) + tasks.filterNot { it.id == t.id },
+            versions = v,
+        )
     }
+
     fun toggle(t: Task, now: Long = System.currentTimeMillis()): Book {
-        if (t.done != 0L) return put(t.copy(done=0), "Reopened", now)
-        val completed = put(t.copy(done=now), "Completed", now)
-        if (t.repeat=="Never" || tasks.any { it.follows==t.id && it.trash==0L }) return completed
-        return completed.put(t.next(now,prefs.zoneId()), now=now)
+        if (t.done != 0L) return put(t.copy(done = 0), "Reopened", now)
+        val completed = put(t.copy(done = now), "Completed", now)
+        if (t.repeat == "Never" || tasks.any { it.follows == t.id && it.trash == 0L })
+            return completed
+        val followUp = t.next(now, prefs.zoneId()) ?: return completed
+        return completed.put(followUp, now = now)
     }
+
     fun move(ids: Set<String>, date: String): Book {
         val moved = tasks.filter { it.id in ids && it.open && it.plan != date }
         if (moved.isEmpty()) return this
         val now = System.currentTimeMillis()
-        val history = (moved.map { Version(it,"Plan changed") } + versions)
-            .groupBy { it.task.id }.values.flatMap { it.take(30) }
-        return copy(tasks=tasks.map { if (it.id in ids && it.open) it.copy(plan=date,updated=now) else it },
-            versions=history)
+        val history =
+            (moved.map { Version(it, "Plan changed") } + versions)
+                .groupBy { it.task.id }
+                .values
+                .flatMap { it.take(30) }
+        return copy(
+            tasks =
+                tasks.map {
+                    if (it.id in ids && it.open) it.copy(plan = date, updated = now) else it
+                },
+            versions = history,
+        )
     }
-    fun validate(): Book {
-        require(format == 1 && prefs.theme in listOf("System","Light","Dark"))
+
+    fun validate(): Book = validateChangesFrom(null)
+
+    internal fun validateChangesFrom(previous: Book?): Book {
+        require(format == 1)
         require(prefs.scale in 0.8f..1.6f && prefs.snooze in 1..1440)
-        require(prefs.start in listOf("Today","Upcoming","All tasks","Search","More"))
+        require(Page.starts.any { it.startId == prefs.start })
         require(prefs.tracker.isEmpty() || validTracker(prefs.tracker))
+        if (prefs.rotationStart.isNotEmpty()) require(prefs.rotationStart.date().year in 1..9999)
         prefs.zoneId()
+        // Only retain this fast path for the same immutable lists loaded and validated by Store.
+        if (
+            previous != null &&
+                projects === previous.projects &&
+                tasks === previous.tasks &&
+                versions === previous.versions
+        )
+            return this
         val folderIds = projects.map { it.id }.toSet()
         val taskIds = tasks.map { it.id }.toSet()
-        require(projects.size==folderIds.size && tasks.size==taskIds.size)
+        require(projects.size == folderIds.size && tasks.size == taskIds.size)
         projects.forEach { require(it.id.isNotBlank() && it.name.isNotBlank() && it.color in 0..5) }
         fun validateTask(t: Task) {
-            require(t.title.isNotBlank() && t.id.isNotBlank() && t.repeat in intervals && t.every in 1..999)
+            require(
+                t.title.isNotBlank() &&
+                    t.id.isNotBlank() &&
+                    t.repeat in intervals &&
+                    t.every in 1..999
+            )
             require(t.project.isEmpty() || t.project in folderIds)
             require(t.priority in 0..3 && t.reminder >= 0 && t.done >= 0 && t.trash >= 0)
-            listOf(t.plan,t.deadline).filter { it.isNotEmpty() }.forEach { require(it.date().year in 1..9999) }
+            listOf(t.plan, t.deadline)
+                .filter { it.isNotEmpty() }
+                .forEach { require(it.date().year in 1..9999) }
         }
         tasks.forEach(::validateTask)
-        versions.forEach { require(it.task.id in taskIds); validateTask(it.task) }
+        versions.forEach {
+            require(it.task.id in taskIds)
+            validateTask(it.task)
+        }
         return this
     }
 }
-fun validTracker(template: String) = runCatching {
-    val uri = java.net.URI(template.replace("{key}", "APP-1234"))
-    "{key}" in template && uri.scheme=="https" && !uri.host.isNullOrEmpty() && uri.userInfo==null
-}.getOrDefault(false)
 
+fun validTracker(template: String) =
+    runCatching {
+            val uri = java.net.URI(template.replace("{key}", "APP-1234"))
+            "{key}" in template &&
+                uri.scheme == "https" &&
+                !uri.host.isNullOrEmpty() &&
+                uri.userInfo == null
+        }
+        .getOrDefault(false)

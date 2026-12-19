@@ -1,0 +1,6 @@
+<resources>
+    <style name="WidgetFrame">
+        <item name="android:background">@drawable/widget_outline</item>
+        <item name="android:clipToOutline">true</item>
+    </style>
+</resources>

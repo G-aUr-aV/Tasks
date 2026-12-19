@@ -1,1 +1,13 @@
-<resources><style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">#EEE8FB</item><item name="android:windowLightStatusBar">true</item><item name="android:colorAccent">#6047CB</item></style><color name="sky">#39286D</color></resources>
+<resources>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/launchSurface</item>
+        <item name="android:windowLightStatusBar">@bool/lightStatus</item>
+        <item name="android:colorAccent">@color/launchAccent</item>
+    </style>
+    <bool name="lightStatus">true</bool>
+    <color name="launchSurface">#F5F7FF</color>
+    <color name="launchAccent">#3147AA</color>
+    <color name="sky">#172353</color>
+    <string name="capture_shortcut">Add a task</string>
+    <string name="plan_shortcut">My week</string>
+</resources>
