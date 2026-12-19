@@ -2,9 +2,33 @@ package dev.gaurav.tasks
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.gaurav.tasks.R.drawable as I
+
+/** This index can contain every task on the phone. Only bind the visible rows. */
+@Composable
+fun VersionIndex(s: Session, b: Book) {
+    Head(Page.VERSION_HISTORY.title, s::back)
+    val edits = remember(b.tasks, b.versions) {
+        val touched = b.versions.mapTo(HashSet()) { it.task.id }
+        b.tasks.filter { it.id in touched }.sortedByDescending { it.updated }
+    }
+    Feed {
+        if (edits.isEmpty()) item {
+            Empty("No previous versions", "Edits to your tasks will appear here.", I.ic_history)
+        }
+        items(edits, key = { it.id }) { task ->
+            MenuRow(task.title, I.ic_history, task.updated.stamp(s.zone)) {
+                s.target = task
+                s.draftKey = ""
+                s.go(Page.EARLIER_VERSIONS)
+            }
+        }
+    }
+}
 
 @Composable fun TaskHistory(s:Session,b:Book){
     val t=s.current ?: return

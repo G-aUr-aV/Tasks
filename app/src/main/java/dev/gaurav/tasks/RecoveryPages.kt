@@ -49,14 +49,6 @@ private data class LocalCopy(val file: File, val date: String)
             }
             Hint("Local copies stay on this phone. Save a file elsewhere before removing the app.")
         }
-        Page.VERSION_HISTORY -> {
-            val edits=remember(b.tasks,b.versions) {
-                val touched=b.versions.mapTo(HashSet()) { it.task.id }
-                b.tasks.filter { it.id in touched }.sortedByDescending { it.updated }
-            }
-            if(edits.isEmpty()) Empty("No previous versions","Edits to your tasks will appear here.",I.ic_history)
-            else Panel { edits.forEach { t -> MenuRow(t.title,I.ic_history,t.updated.stamp(s.zone)){s.target=t;s.draftKey="";s.go(Page.EARLIER_VERSIONS)} } }
-        }
         Page.LOCAL_BACKUPS -> {
             Hint("These copies stay on this phone. Tasks saves a changed list at most once every 24 hours and makes a safety copy before restoring.")
             val zone=s.zone

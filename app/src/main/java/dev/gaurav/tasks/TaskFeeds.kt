@@ -19,8 +19,8 @@ import java.time.LocalDate
 
 /** One scroll owner per list. Headers can stay reachable with hundreds of tasks. */
 @Composable
-fun Feed(content: LazyListScope.() -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), content = content)
+fun Feed(state: LazyListState = rememberLazyListState(), content: LazyListScope.() -> Unit) {
+    LazyColumn(Modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(bottom = 32.dp), content = content)
 }
 
 fun LazyListScope.taskItems(s: Session, list: List<Task>) {
@@ -88,74 +88,6 @@ fun AllTasks(s: Session, b: Book, today: LocalDate) {
             groups.forEach { (group,tasks) ->
                 item("group:$group") { Section(group) }
                 taskItems(s,tasks)
-            }
-        }
-    }
-}
-
-@Composable
-fun Search(s: Session, b: Book) {
-    val query=s.query.trim()
-    val scope=s.searchScope
-    val results=remember(b.tasks,b.projects,query,scope) { b.search(query,scope) }
-    val typing=WindowInsets.ime.getBottom(LocalDensity.current)>0
-    if (!typing) Head("Search") else Gap(6)
-    Panel {
-        Row(Modifier.heightIn(min=56.dp).padding(start = 16.dp,end = 6.dp),verticalAlignment=Alignment.CenterVertically) {
-            IconPic(I.ic_search,22,c.action)
-            Space(10)
-            BasicTextField(s.search,Modifier.weight(1f).heightIn(min=48.dp).semantics { contentDescription="Search tasks" },
-                textStyle=style(16,500),lineLimits=TextFieldLineLimits.SingleLine,
-                inputTransformation = InputTransformation.maxLengthTrim(2000),
-                cursorBrush=SolidColor(c.action),
-                decorator={ inner ->
-                    Box(Modifier.fillMaxWidth(), contentAlignment=Alignment.CenterStart) {
-                        if (s.query.isEmpty()) Txt("Tasks, notes, projects…",16,400,c.muted,lines=1)
-                        inner()
-                    }
-                })
-            if (s.query.isNotEmpty()) Hit(I.ic_x,"Clear search") { s.search.clearText() }
-        }
-    }
-    Gap(8)
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-        for (option in SearchScope.entries) {
-            val selected=scope==option
-            Box(Modifier.heightIn(min=48.dp).clip(CircleShape).semantics { this.selected=selected }
-                .clickable(role=Role.Tab) { s.searchScope=option },Alignment.Center) {
-                Box(Modifier.background(if(selected)c.primary else c.panel,CircleShape).padding(horizontal=16.dp,vertical=8.dp)) {
-                    Txt(option.label,14,600,if(selected)c.onPrimary else c.muted)
-                }
-            }
-        }
-    }
-    key(query,scope) {
-        Feed {
-            if (results.titles.isNotEmpty()) {
-                item("titles") { Section(if(query.isEmpty() && scope==SearchScope.ALL)"Recently updated" else quantity(results.titles.size)) }
-                taskItems(s,results.titles)
-            }
-            if (results.notes.isNotEmpty()) {
-                item("notes") { Section(if(results.notes.size==1)"1 matching note" else "${results.notes.size} matching notes") }
-                items(results.notes,key={ "note:"+it.id }) { task ->
-                    Panel(Modifier.padding(bottom=8.dp)) {
-                        MenuRow(task.title,I.ic_note,sub=task.excerpt(query)) { s.details(task) }
-                    }
-                }
-            }
-            if (results.projects.isNotEmpty()) {
-                item("projects") { Section(if(query.isEmpty())"Recent projects" else "Projects") }
-                items(results.projects,key={ "project:"+it.id }) { p ->
-                    ProjectRow(s,p,b.open.count { it.project==p.id })
-                }
-            }
-            if (results.empty) item {
-                if (query.isEmpty() && scope==SearchScope.ALL) {
-                    Empty("Search your list","Find tasks by title, project, label or a line from your notes.",I.ic_search)
-                } else Empty("No matches","Try a different word or include all tasks.",I.ic_search,"Reset search") {
-                    s.search.clearText()
-                    s.searchScope=SearchScope.ALL
-                }
             }
         }
     }

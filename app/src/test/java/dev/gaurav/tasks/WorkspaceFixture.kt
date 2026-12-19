@@ -20,6 +20,13 @@ abstract class WorkspaceFixture {
     @After fun isolate(){ ready();runBlocking { session.store.change { Book() } } }
     protected val time = ZonedDateTime.of(2026,12,14,19,30,0,0,ZoneId.of("Asia/Kolkata"))
     protected fun ready() { ui.waitUntil(60_000) { session.store.book.value!=null && !session.busy };ui.waitForIdle() }
+    protected fun awaitSearch() {
+        ui.waitForIdle()
+        ui.waitUntil(10_000) {
+            ui.onAllNodesWithTag("searching").fetchSemanticsNodes().isEmpty()
+        }
+        ui.waitForIdle()
+    }
     protected fun click(s:String) { ui.onNodeWithText(s).performClick(); ready() }
     protected fun capture(name:String): File {
         ui.waitForIdle()

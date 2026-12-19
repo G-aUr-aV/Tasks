@@ -27,12 +27,13 @@ fun PageContent(s: Session,b: Book,today: LocalDate) {
             Page.PROJECTS, Page.ARCHIVED_PROJECTS -> ProjectDirectory(s,b,s.page == Page.ARCHIVED_PROJECTS)
             Page.MORE -> ScrollingPage { More(s,b) }
             Page.NEW_PROJECT, Page.EDIT_PROJECT -> ScrollingPage { ProjectEditor(s,b) }
+            Page.VERSION_HISTORY -> VersionIndex(s,b)
             Page.EARLIER_VERSIONS, Page.REVIEW_CHANGES -> ScrollingPage { TaskHistory(s,b) }
             Page.SETTINGS, Page.APPEARANCE, Page.PLANNING, Page.REMINDERS, Page.ISSUE_LINKS ->
                 ScrollingPage { Settings(s,b) }
             Page.GOOGLE_CALENDAR -> ScrollingPage { CalendarScreen(s,b) }
             Page.GOOGLE_DRIVE_BACKUP, Page.BACKUP_PASSWORD, Page.BACKUP_OPTIONS, Page.DATA_AND_RECOVERY,
-            Page.LOCAL_BACKUPS, Page.VERSION_HISTORY, Page.SAVE_BACKUP_FILE, Page.EXPORT_AS_JSON,
+            Page.LOCAL_BACKUPS, Page.SAVE_BACKUP_FILE, Page.EXPORT_AS_JSON,
             Page.RESTORE_A_BACKUP, Page.UNLOCK_BACKUP, Page.REVIEW_RESTORE, Page.CONNECT_GOOGLE_DRIVE,
             Page.FIND_YOUR_BACKUPS -> ScrollingPage { DataPages(s,b) }
         }

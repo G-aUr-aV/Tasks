@@ -52,4 +52,20 @@ class AgendaTest {
         assertEquals(listOf(c),book.groupOpen(day,TaskFilter.OVERDUE).values.flatten())
         assertTrue(book.groupOpen(day,TaskFilter.ALERTS).isEmpty())
     }
+
+    @Test fun searchCountsOpenTasksOnceAndCanStopObsoleteWork() {
+        val project=Project(name="Read")
+        val tasks=List(500) { Task(title="Notes $it",project=project.id) } +
+            Task(title="Filed",project=project.id,done=1) + Task(title="Gone",project=project.id,trash=1)
+        val b=Book(tasks=tasks,projects=listOf(project))
+        assertEquals(500,b.search("Read",SearchScope.ALL).projectCounts[project.id])
+        var checks=0
+        val cancelled=runCatching {
+            b.search("Old query",SearchScope.NOTES) {
+                if (++checks==2) throw kotlinx.coroutines.CancellationException("new query")
+            }
+        }
+        assertTrue(cancelled.exceptionOrNull() is kotlinx.coroutines.CancellationException)
+        assertEquals(2,checks)
+    }
 }

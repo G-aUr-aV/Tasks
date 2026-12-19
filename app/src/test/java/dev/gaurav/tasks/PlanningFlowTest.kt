@@ -83,12 +83,15 @@ class PlanningFlowTest : WorkspaceFixture() {
         click("Search")
         click("Notes")
         ui.onNodeWithContentDescription("Search tasks").performTextInput("headline")
+        awaitSearch()
         capture("search")
         click("Draft the hero copy for the landing page")
         ui.onNodeWithContentDescription("Back").performClick()
         ui.onNodeWithText("Notes").assertIsSelected()
+        awaitSearch()
         ui.onNodeWithText("1 matching note").assertIsDisplayed()
         click("Done")
+        awaitSearch()
         ui.onNodeWithText("No matches").assertIsDisplayed()
     }
 
@@ -163,5 +166,41 @@ class PlanningFlowTest : WorkspaceFixture() {
         click("Back to list")
         ui.onNodeWithText("Pay electricity bill").assertDoesNotExist()
         ui.onNodeWithContentDescription("Task title").assertIsDisplayed()
+    }
+
+    @Test fun returningFromLargeHistoryAndSearchKeepsTheSelectedRowInView() {
+        fixture()
+        val tasks=List(1000) { i ->
+            Task(title="Revision "+i, updated=1_000_000L-i, notes="Draft number "+i)
+        }
+        runBlocking {
+            session.store.change { Book(tasks=tasks, versions=tasks.map {
+                Version(it.copy(notes="Original"),"Edited note")
+            }) }
+        }
+        click("More")
+        click("Settings")
+        click("Data and recovery")
+        click("Earlier versions")
+        val feed=ui.onNode(hasScrollToIndexAction())
+        feed.performScrollToIndex(700)
+        ui.onNodeWithText("Revision 700").assertIsDisplayed()
+        click("Revision 700")
+        ui.onNodeWithText("Before · edited note").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Back").performClick()
+        ready()
+        ui.onNodeWithText("Revision 700").assertIsDisplayed()
+        ui.onNodeWithText("Revision 0").assertDoesNotExist()
+        ui.runOnIdle { session.home(Page.SEARCH) }
+        val field=ui.onNodeWithContentDescription("Search tasks")
+        field.performTextInput("Draft number")
+        field.performTextReplacement("Revision")
+        awaitSearch()
+        feed.performScrollToIndex(701)
+        click("Revision 700")
+        ui.onNodeWithContentDescription("Back").performClick()
+        awaitSearch()
+        ui.onNodeWithText("Revision 700").assertIsDisplayed()
+        ui.onNodeWithText("Revision 0").assertDoesNotExist()
     }
 }
