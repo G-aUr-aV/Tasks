@@ -6,6 +6,8 @@ Plan a day on Android, see your week and work through one task at a time. Each c
 
 **v2.0.0** · Android 8.0 or later · [SHA-256 checksum](https://github.com/G-aUr-aV/Tasks/releases/download/v2.0.0/Tasks-2.0.0.apk.sha256) · [Latest release](https://github.com/G-aUr-aV/Tasks/releases/latest)
 
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-4B32C3)](https://deepwiki.com/G-aUr-aV/Tasks)
+
 Your list stays on your phone. You can use every planning feature offline without an account. The Android app and [Todo](https://github.com/G-aUr-aV/ToDo) have separate lists.
 
 [Themes](docs/themes.md) · [Design](DESIGN.md) · [Privacy](docs/privacy.md) · [Development](docs/development.md) · [Changelog](docs/Changelog.md) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
