@@ -17,9 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import dev.gaurav.tasks.R.drawable as I
@@ -29,10 +27,7 @@ import kotlin.math.*
 @Composable
 fun Panorama(palette: Palette, modifier: Modifier = Modifier) {
     Box(modifier.background(palette.base)) {
-        Image(
-            painterResource(palette.art), null, Modifier.matchParentSize(),
-            contentScale = ContentScale.Crop, alignment = Alignment.CenterEnd
-        )
+        SceneImage(palette.art, Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
             0f to Color.Transparent, .66f to Color.Transparent, 1f to palette.base
         )).background(Brush.horizontalGradient(
@@ -59,7 +54,7 @@ fun DayHead(
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val tight = maxWidth < 360.dp || textScale > 1.2f
         val scenery = prefs.scenery && textScale <= 1.45f
-        val height = if (scenery) (maxWidth / 2.145f).coerceIn(156.dp, 258.dp) else 108.dp
+        val height = if (scenery) (maxWidth / SCENE_ASPECT).coerceIn(156.dp, 258.dp) else 108.dp
         val short = !scenery || tight
         val progress = remember(day) { Animatable(1f) }
         var lastDone by remember(day) { mutableIntStateOf(done) }

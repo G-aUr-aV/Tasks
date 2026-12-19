@@ -24,7 +24,7 @@ fun ColumnScope.Focus(s: Session,b: Book) {
     }
     if(task==null) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            if(b.prefs.scenery) Panorama(c,Modifier.fillMaxWidth().aspectRatio(2.145f).clip(RoundedCornerShape(20.dp)))
+            if(b.prefs.scenery) Panorama(c,Modifier.fillMaxWidth().aspectRatio(SCENE_ASPECT).clip(RoundedCornerShape(20.dp)))
             Empty("All caught up","There’s nothing left in this session.",I.ic_circle_check,"Back to my list",s::back)
             Gap(96)
         }
@@ -73,7 +73,7 @@ fun ColumnScope.Focus(s: Session,b: Book) {
 private fun FocusHeader(prefs: Preferences, remaining: Int, date: String) {
     val scene=prefs.scenery && !compact
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.panel)
-        .then(if(scene)Modifier.aspectRatio(2.145f) else Modifier)) {
+        .then(if(scene)Modifier.aspectRatio(SCENE_ASPECT) else Modifier)) {
         if(scene) Panorama(c,Modifier.matchParentSize())
         Column(Modifier.align(Alignment.CenterStart).padding(18.dp)) {
             Meta(I.ic_focus,date,c.ink)

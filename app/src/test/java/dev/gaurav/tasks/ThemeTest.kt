@@ -65,4 +65,15 @@ class ThemeTest {
         }
         assertTrue(failures.distinct().joinToString("\n"),failures.isEmpty())
     }
+
+    @Test fun chooseTheSmallestSceneThatCoversTheCrop() {
+        assertEquals(4, sceneSample(89,68))
+        assertEquals(4, sceneSample(309,143))
+        assertEquals(2, sceneSample(310,143))
+        assertEquals(2, sceneSample(280,144))
+        assertEquals(2, sceneSample(618,287))
+        assertEquals(1, sceneSample(619,270))
+        assertEquals(1, sceneSample(720,336))
+        assertEquals(1, sceneSample(500,360))
+    }
 }

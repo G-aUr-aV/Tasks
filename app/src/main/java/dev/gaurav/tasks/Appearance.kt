@@ -33,7 +33,7 @@ fun Appearance(s: Session, b: Book) {
                     .then(if (active) Modifier.border(2.dp, c.btn, shape) else Modifier)
                     .semantics { selected = active }
                     .clickable(role = Role.RadioButton) { s.preferences { copy(world = world.id) } }) {
-                    Panorama(palette, Modifier.fillMaxWidth().aspectRatio(2.145f))
+                    Panorama(palette, Modifier.fillMaxWidth().aspectRatio(SCENE_ASPECT))
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Txt(world.title, 15, 600, palette.ink, Modifier.weight(1f))
                         if (active) IconPic(I.ic_circle_check, 20, palette.btn)
@@ -73,8 +73,7 @@ fun SceneStrip(prefs: Preferences, choose: (World) -> Unit) {
             Box(Modifier.size(89.dp, 68.dp).clip(shape).then(if(active) Modifier.border(2.dp,c.btn,shape) else Modifier)
                 .semantics { selected = active; contentDescription = scene.title }
                 .clickable(role = Role.RadioButton) { choose(scene) }) {
-                Image(androidx.compose.ui.res.painterResource(palette.art), null, Modifier.matchParentSize(),
-                    contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.CenterEnd)
+                SceneImage(palette.art, Modifier.matchParentSize())
                 if (active) Box(Modifier.padding(6.dp).size(22.dp).background(c.btn, androidx.compose.foundation.shape.CircleShape),
                     Alignment.Center) { IconPic(I.ic_check, 16, c.on) }
             }

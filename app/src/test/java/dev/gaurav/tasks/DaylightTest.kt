@@ -25,6 +25,9 @@ class DaylightTest {
     private fun click(s:String) { ui.onNodeWithText(s).performClick(); ready() }
     private fun capture(name:String) {
         ui.waitForIdle()
+        ui.waitUntil(10_000) {
+            ui.onAllNodesWithTag("loading-scene", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()
+        }
         ui.runOnIdle {
             val v=WindowInspector.getGlobalWindowViews().last { it.isShown }
             val bitmap=Bitmap.createBitmap(v.width,v.height,Bitmap.Config.ARGB_8888)
