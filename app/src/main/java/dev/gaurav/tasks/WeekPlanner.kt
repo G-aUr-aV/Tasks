@@ -54,12 +54,12 @@ fun WeekPlanner(s: Session, b: Book, today: LocalDate) {
                     Row(Modifier.padding(horizontal=5.dp),verticalAlignment=Alignment.CenterVertically) {
                         Dot(c.action,8)
                         Space(6)
-                        Txt("Open",13,500,c.mut)
+                        Txt("Open",13,500,c.muted)
                         Space(16)
                         Dot(c.success,8)
                         Space(6)
                         val done=week.values.sumOf { it.done.size }
-                        Txt("$done done this week",13,500,c.mut)
+                        Txt("$done done this week",13,500,c.muted)
                     }
                 }
                 Gap(18)
@@ -97,10 +97,10 @@ fun WeekStrip(week: Map<LocalDate,Agenda>, day: LocalDate?, select: (LocalDate) 
                     continue
                 }
                 val current = date==day
-                val color = if(current)c.btn else c.ink
+                val color = if(current)c.primary else c.ink
                 val palette = c
                 Column(Modifier.width(cell).clip(RoundedCornerShape(18.dp))
-                    .then(if(current)Modifier.background(c.selected).border(1.5.dp,c.btn,RoundedCornerShape(18.dp)) else Modifier)
+                    .then(if(current)Modifier.background(c.selected).border(1.5.dp,c.primary,RoundedCornerShape(18.dp)) else Modifier)
                     .semantics {
                         selected=current
                         contentDescription=date.label("EEEE d MMMM yyyy")
@@ -108,7 +108,7 @@ fun WeekStrip(week: Map<LocalDate,Agenda>, day: LocalDate?, select: (LocalDate) 
                     }
                     .clickable(role=Role.Tab) { select(date) }
                     .padding(vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                    Txt(date.label("EEE").take(2),13,600,if(current)c.ink else c.mut)
+                    Txt(date.label("EEE").take(2),13,600,if(current)c.ink else c.muted)
                     Gap(4)
                     Txt(date.dayOfMonth.toString(),19,700,color)
                     Gap(6)

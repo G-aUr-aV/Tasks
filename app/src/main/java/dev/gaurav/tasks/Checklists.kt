@@ -34,7 +34,7 @@ fun Welcome(s: Session) {
     Column(Modifier.padding(horizontal=20.dp, vertical=12.dp)) {
         Txt("Your day is open", 27, 700, modifier = Modifier.semantics { heading() })
         Gap(6)
-        Txt("Add your first task below, or start with a checklist you can edit.", 16, 400, c.mut)
+        Txt("Add your first task below, or start with a checklist you can edit.", 16, 400, c.muted)
         Gap(20)
         Panel {
             starters.forEachIndexed { index, item ->

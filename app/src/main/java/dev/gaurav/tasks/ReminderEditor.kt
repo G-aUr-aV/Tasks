@@ -62,7 +62,7 @@ fun ReminderField(s: Session,t: Task) {
                 Box(Modifier.weight(1f)) {
                     Field("Hour",hour,{ hour=it.filter(Char::isDigit).take(2); recheck=false },keyboard=KeyboardType.Number)
                 }
-                Txt(":",24,700,c.mut,Modifier.padding(horizontal=8.dp))
+                Txt(":",24,700,c.muted,Modifier.padding(horizontal=8.dp))
                 Box(Modifier.weight(1f)) {
                     Field("Minute",minute,{ minute=it.filter(Char::isDigit).take(2); recheck=false },keyboard=KeyboardType.Number)
                 }

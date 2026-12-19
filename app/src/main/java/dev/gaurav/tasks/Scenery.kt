@@ -165,13 +165,13 @@ private fun ProgressLabel(done: Int, total: Int, onClick: () -> Unit) {
 private fun ProgressText(done: Int, total: Int) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if(total == 0) {
-            IconPic(I.ic_chart_no_axes_column,17,c.btn)
+            IconPic(I.ic_chart_no_axes_column,17,c.primary)
             Space(6)
         }
-        Txt(if (total == 0) "My week" else "$done of $total done", 15, 600, c.btn,
+        Txt(if (total == 0) "My week" else "$done of $total done", 15, 600, c.primary,
             Modifier.semantics { liveRegion = LiveRegionMode.Polite }, lh = 22)
         Space(3)
-        IconPic(I.ic_chevron_right, 16, c.btn)
+        IconPic(I.ic_chevron_right, 16, c.primary)
     }
 }
 
@@ -198,13 +198,13 @@ internal fun DrawScope.drawConstellation(palette: Palette, fraction: Float, tota
         val head = androidx.compose.ui.geometry.lerp(points[tail], points[tail+1], pos - tail)
         points.zipWithNext().forEachIndexed { i, (a,b) ->
             drawLine(palette.ink.copy(.50f), a, b, 1.2.dp.toPx())
-            if (i <= tail && fraction > 0f) drawLine(palette.btn, a, if (i < tail) b else head, 1.8.dp.toPx())
+            if (i <= tail && fraction > 0f) drawLine(palette.primary, a, if (i < tail) b else head, 1.8.dp.toPx())
         }
         points.forEachIndexed { i, p ->
-            if (i < pos) drawCircle(palette.btn, 3.5.dp.toPx(), p)
-            else drawCircle(palette.mut, 2.2.dp.toPx(), p)
+            if (i < pos) drawCircle(palette.primary, 3.5.dp.toPx(), p)
+            else drawCircle(palette.muted, 2.2.dp.toPx(), p)
         }
-        if (fraction > 0f) star(head, 9.dp.toPx(), palette.btn)
+        if (fraction > 0f) star(head, 9.dp.toPx(), palette.primary)
 }
 
 private fun DrawScope.star(p: Offset, r: Float, color: Color) {
@@ -232,7 +232,7 @@ private fun SceneEffect(palette: Palette, modifier: Modifier, phase: () -> Float
             val x = size.width * (.46f + ((n * 7) % 16) * .032f + sin(n + 6f * f) * .024f)
             val y = size.height * (.84f - f * (.48f + n % 5 * .065f))
             val r = (3 + n % 5).dp.toPx() * intensity
-            val color = palette.btn.copy(alpha = intensity)
+            val color = palette.primary.copy(alpha = intensity)
             when (effect) {
                 Effect.STARS -> star(Offset(
                     size.width * (.46f + .45f * f + sin(n * 4f) * .06f),

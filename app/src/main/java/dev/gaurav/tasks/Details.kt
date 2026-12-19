@@ -66,7 +66,7 @@ fun ColumnScope.Details(s:Session,b:Book) {
         if (!compact) {
             Dot(c.success,8)
             Space()
-            Txt(if(s.busy)"Saving…" else "Saved",14,500,c.mut,Modifier.weight(1f))
+            Txt(if(s.busy)"Saving…" else "Saved",14,500,c.muted,Modifier.weight(1f))
             Space(12)
         }
         val label = when {
@@ -121,7 +121,7 @@ fun TaskNotes(s:Session, t:Task) {
                 Gap(14)
             } else if (checks.isEmpty()) {
                 Box(Modifier.fillMaxWidth().heightIn(min=48.dp).clickable { s.props(t,Sheet.EDIT_NOTES) },Alignment.CenterStart) {
-                    Txt("Add notes, links or a checklist…",15,400,c.mut)
+                    Txt("Add notes, links or a checklist…",15,400,c.muted)
                 }
             }
             if (checks.isNotEmpty()) {
@@ -142,7 +142,7 @@ fun TaskNotes(s:Session, t:Task) {
                         verticalAlignment=Alignment.CenterVertically) {
                         Checkbox(checked,null)
                         Space(12)
-                        Txt(item.groupValues[2],16,500,if(checked)c.mut else c.ink,strike=checked)
+                        Txt(item.groupValues[2],16,500,if(checked)c.muted else c.ink,strike=checked)
                     }
                 }
             }

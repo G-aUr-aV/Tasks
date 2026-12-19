@@ -64,7 +64,7 @@ object Alerts {
             .putExtra("task",t.id),MASK)
         val text=listOfNotNull(b.project(t.project)?.name,t.reminder.stamp(b.prefs.zoneId())).joinToString("  ·  ")
         val notification=NotificationCompat.Builder(ctx,CHANNEL).setSmallIcon(R.drawable.ic_circle_check)
-            .setColor(b.prefs.palette(ctx.resources.configuration.isNight()).btn.toArgb())
+            .setColor(b.prefs.palette(ctx.resources.configuration.isNight()).primary.toArgb())
             .setContentTitle(t.title).setContentText(text).setAutoCancel(true).setContentIntent(open)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setCategory(NotificationCompat.CATEGORY_REMINDER)
             .addAction(0,"Done",pending(ctx,"done",t))

@@ -112,7 +112,7 @@ private fun Dock(s: Session, rail: Boolean) {
         val active = tab == selected
         val large = LocalDensity.current.fontScale > 1.6f
         val caption = if (label == "Upcoming" && compact) "Next" else label
-        val color = if (active) c.btn else c.mut
+        val color = if (active) c.primary else c.muted
         Column(
             modifier.heightIn(min = 76.dp).clip(RoundedCornerShape(16.dp))
                 .semantics { this.selected = active

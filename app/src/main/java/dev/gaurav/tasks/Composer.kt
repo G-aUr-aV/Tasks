@@ -59,8 +59,8 @@ fun Composer(s: Session, key: String) {
                     keyboard?.show()
                 }, Alignment.Center
             ) {
-                Box(Modifier.size(34.dp).background(c.btn, RoundedCornerShape(12.dp)), Alignment.Center) {
-                    IconPic(I.ic_plus, 22, c.on, "New task")
+                Box(Modifier.size(34.dp).background(c.primary, RoundedCornerShape(12.dp)), Alignment.Center) {
+                    IconPic(I.ic_plus, 22, c.onPrimary, "New task")
                 }
             }
             Space(5)
@@ -82,7 +82,7 @@ fun Composer(s: Session, key: String) {
                 onKeyboardAction = { submit() },
                 decorator = { inner ->
                     Box(Modifier.padding(top = 10.dp, bottom = 10.dp, end = 8.dp), contentAlignment = Alignment.CenterStart) {
-                        if (task.title.isEmpty()) Txt("Add a task…", 16, 500, c.mut, lines = 1)
+                        if (task.title.isEmpty()) Txt("Add a task…", 16, 500, c.muted, lines = 1)
                         inner()
                     }
                 }
@@ -92,7 +92,7 @@ fun Composer(s: Session, key: String) {
                     Modifier.sizeIn(minWidth = 60.dp, minHeight = 48.dp).clip(shape)
                         .clickable(enabled = enabled, role = Role.Button) { submit() },
                     Alignment.Center
-                ) { Txt("Add", 16, 700, if (enabled) c.action else c.mut) }
+                ) { Txt("Add", 16, 700, if (enabled) c.action else c.muted) }
             } else {
                 Hit(I.ic_calendar_days, "Choose plan date") { edit(Sheet.PLAN_FOR) }
             }

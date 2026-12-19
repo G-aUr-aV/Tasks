@@ -31,10 +31,10 @@ import dev.gaurav.tasks.R.drawable as I
         Panel {
             Column(Modifier.padding(18.dp)){
                 Txt(v.title,22,600);Gap(12)
-                Txt(b.project(v.project)?.name?:"No project",15,500,c.mut)
-                Txt("Plan · "+v.plan.dayLabel(s.day),15,500,c.mut)
-                Txt("Deadline · "+v.deadline.dayLabel(s.day),15,500,c.mut)
-                if(v.reminder>0)Txt("Reminder · "+v.reminder.stamp(s.zone),15,500,c.mut)
+                Txt(b.project(v.project)?.name?:"No project",15,500,c.muted)
+                Txt("Plan · "+v.plan.dayLabel(s.day),15,500,c.muted)
+                Txt("Deadline · "+v.deadline.dayLabel(s.day),15,500,c.muted)
+                if(v.reminder>0)Txt("Reminder · "+v.reminder.stamp(s.zone),15,500,c.muted)
                 Txt(v.labels.joinToString(" · "),14,500,c.action)
                 Gap(12);Txt(v.notes.ifBlank{"No notes"},15,400)
             }

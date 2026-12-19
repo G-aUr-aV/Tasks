@@ -41,7 +41,7 @@ fun ColumnScope.Focus(s: Session,b: Book) {
                         Meta(ProjectSymbol.forProject(p).icon,p.name,c.projects[p.color])
                     }
                     if(task.deadline.isNotEmpty()) Meta(I.ic_flag,"Due "+task.deadline.dayLabel(s.day),
-                        if(task.deadline<=s.day.toString())c.warn else c.mut)
+                        if(task.deadline<=s.day.toString())c.warning else c.muted)
                     if(task.priority>0) Meta(I.ic_star,priorities[task.priority],c.accent)
                     if(task.reminder>0) Meta(I.ic_bell,task.reminder.clock(s.zone))
                 }
@@ -81,7 +81,7 @@ private fun FocusHeader(prefs: Preferences, remaining: Int, date: String) {
         Column(Modifier.align(Alignment.CenterStart).padding(18.dp)) {
             Meta(I.ic_focus,date,c.ink)
             Gap(6)
-            Txt("$remaining left",if(scene)32 else 20,700,c.btn)
+            Txt("$remaining left",if(scene)32 else 20,700,c.primary)
         }
     }
 }

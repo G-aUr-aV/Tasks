@@ -6,6 +6,21 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ThemeTest {
+    @Test fun displayNamesInVersionOneBackupsRemainStable() {
+        val persisted = mapOf(
+            "System" to DisplayMode.SYSTEM,
+            "Light" to DisplayMode.LIGHT,
+            "Dark" to DisplayMode.DARK,
+            "Pure black" to DisplayMode.BLACK
+        )
+        for ((name, mode) in persisted) {
+            val raw = """{"theme":"$name"}"""
+            assertEquals(mode, codec.decodeFromString<Preferences>(raw).theme)
+            assertEquals("\"$name\"", codec.encodeToString(mode))
+        }
+        assertEquals(DisplayMode.SYSTEM,codec.decodeFromString<Preferences>("{}").theme)
+    }
+
     @Test fun everyIdRoundTripsAndLegacyPreferencesResolve() {
         assertEquals(World.entries.size, World.entries.map { it.id }.toSet().size)
         val old = codec.decodeFromString<Book>("""{"prefs":{"theme":"Dark"},"projects":[{"id":"p","name":"Home","color":1}]}""").validate()
@@ -16,16 +31,16 @@ class ThemeTest {
         for (world in World.entries) {
             assertTrue(world.id.matches(Regex("[a-z0-9-]+")))
             assertTrue(world.title.isNotBlank())
-            for (mode in displayModes) {
+            for (mode in DisplayMode.entries) {
                 val book = old.copy(prefs=Preferences(world=world.id,theme=mode,scenery=false))
                 val restored=codec.decodeFromString<Book>(codec.encodeToString(book)).validate()
                 assertEquals(book, restored)
                 for (systemDark in listOf(false,true)) {
                     val palette=restored.prefs.palette(systemDark)
                     assertSame(world,palette.world)
-                    assertEquals(mode=="Pure black" || mode=="Dark" || mode=="System" && systemDark,palette.dark)
+                    assertEquals(mode==DisplayMode.BLACK || mode==DisplayMode.DARK || mode==DisplayMode.SYSTEM && systemDark,palette.dark)
                     assertEquals(if(palette.dark) world.scene.night else world.scene.day, palette.art)
-                    if(mode=="Pure black") assertEquals(Color.Black,palette.base)
+                    if(mode==DisplayMode.BLACK) assertEquals(Color.Black,palette.base)
                 }
             }
         }
@@ -33,7 +48,7 @@ class ThemeTest {
 
     @Test fun foregroundAndSurfacePairsMeetContrastThresholds() {
         val failures = mutableListOf<String>()
-        for (world in World.entries) for (mode in displayModes.drop(1)) {
+        for (world in World.entries) for (mode in DisplayMode.entries.drop(1)) {
             val p=Preferences(world=world.id,theme=mode).palette(false)
             fun contrast(name:String, text:Color, surface:Color, threshold:Float=4.5f) {
                 val a=text.luminance()+.05f
@@ -44,20 +59,20 @@ class ThemeTest {
             with(p) {
                 listOf(base,panel,sheet).forEach { surface ->
                     contrast("title",ink,surface)
-                    contrast("secondary",mut,surface)
+                    contrast("secondary",muted,surface)
                     contrast("link",action,surface)
                     contrast("accent",accent,surface)
-                    contrast("progress",btn,surface)
+                    contrast("progress",primary,surface)
                     contrast("success",success,surface)
-                    contrast("warning",warn,surface)
+                    contrast("warning",warning,surface)
                     contrast("error",danger,surface)
                     projects.forEachIndexed { i,color -> contrast("project $i",color,surface) }
                 }
-                contrast("button", on,btn)
+                contrast("button", onPrimary,primary)
                 contrast("destructive",onDanger,danger)
                 contrast("secondary button",action,soft)
                 contrast("selected text",ink,selected)
-                contrast("selected icon",btn,selected,3f)
+                contrast("selected icon",primary,selected,3f)
                 contrast("surface",action,strong)
                 contrast("undo",inverseAction,inverse)
                 contrast("notice",base,inverse)
@@ -80,7 +95,7 @@ class ThemeTest {
     @Test fun rotationFollowsThePlanningDateWithoutChangingSavedData() {
         val date = java.time.LocalDate.parse("2028-02-28")
         for (world in World.entries) {
-            val prefs=Preferences(theme="Dark",world=world.id)
+            val prefs=Preferences(theme=DisplayMode.DARK,world=world.id)
             assertSame(world,prefs.worldOn(date.plusDays(54)))
             val enabled=prefs.toggleRotation(date)
             assertEquals(date.toString(),enabled.rotationStart)

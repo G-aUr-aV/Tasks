@@ -27,7 +27,7 @@ class StoreTest {
                     b.put(current.copy(notes="Draft $round"))
                 }
             }
-            val changed=store.change { b -> b.copy(prefs=b.prefs.copy(theme="Dark",world="reef")) }
+            val changed=store.change { b -> b.copy(prefs=b.prefs.copy(theme=DisplayMode.DARK,world="reef")) }
             val reopened=Store(context).load()
             assertEquals(changed.tasks.toSet(),reopened.tasks.toSet())
             assertEquals(changed.versions,reopened.versions)

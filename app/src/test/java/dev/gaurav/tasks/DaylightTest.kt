@@ -34,7 +34,7 @@ class DaylightTest : WorkspaceFixture() {
 
     @Test fun finishFromTheListAndUndo() {
         fixture()
-        runBlocking { session.store.change { it.copy(prefs=it.prefs.copy(theme="Dark")) } }
+        runBlocking { session.store.change { it.copy(prefs=it.prefs.copy(theme=DisplayMode.DARK)) } }
         ready()
         val before = session.book
         ui.onNodeWithText("3 of 10 done").assertIsDisplayed()
@@ -53,7 +53,7 @@ class DaylightTest : WorkspaceFixture() {
         fixture()
         ui.onNodeWithText("Pay electricity bill").assertIsDisplayed()
         capture("today")
-        runBlocking { session.store.change { it.copy(prefs=it.prefs.copy(theme="Dark")) } }
+        runBlocking { session.store.change { it.copy(prefs=it.prefs.copy(theme=DisplayMode.DARK)) } }
         ready()
         capture("night")
     }

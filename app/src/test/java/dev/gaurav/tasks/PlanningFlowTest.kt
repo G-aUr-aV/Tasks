@@ -62,7 +62,7 @@ class PlanningFlowTest : WorkspaceFixture() {
 
     @Test fun focusCanSkipMakeProgressAndUndo() {
         fixture()
-        ui.runOnIdle { session.preferences { copy(theme="Dark",world="christmas") } }
+        ui.runOnIdle { session.preferences { copy(theme=DisplayMode.DARK,world="christmas") } }
         ready()
         click("Focus")
         click("Skip")
@@ -94,7 +94,7 @@ class PlanningFlowTest : WorkspaceFixture() {
 
     @Test fun reminderPresetsAndAddStepAreSaved() {
         fixture()
-        ui.runOnIdle { session.preferences { copy(theme="Dark",world="reef",notifications=false) } }
+        ui.runOnIdle { session.preferences { copy(theme=DisplayMode.DARK,world="reef",notifications=false) } }
         ready()
         click("Pay electricity bill")
         ui.onNodeWithText("Add step").performScrollTo().performClick()

@@ -39,7 +39,7 @@ class AppearanceTest : WorkspaceFixture() {
         ui.onNodeWithText("View Today").performScrollTo().performClick()
         ready()
         capture("minimal")
-        val expected = original.prefs.copy(theme="Pure black",world="christmas",scenery=false,reduced=true)
+        val expected = original.prefs.copy(theme=DisplayMode.BLACK,world="christmas",scenery=false,reduced=true)
         Assert.assertEquals(expected,runBlocking { Store(ui.activity.application).load() }.prefs)
         Assert.assertEquals(original.copy(prefs=expected),session.book)
     }
@@ -48,24 +48,24 @@ class AppearanceTest : WorkspaceFixture() {
         fixture()
         val original = session.book
         ui.runOnIdle {
-            session.preferences { copy(theme="Dark") }
+            session.preferences { copy(theme=DisplayMode.DARK) }
             session.preferences { copy(world="dunes") }
             session.preferences { copy(world="reef") }
             session.preferences { copy(reduced=!reduced) }
         }
         ready()
-        val expected = original.prefs.copy(theme="Dark",world="reef",reduced=true)
+        val expected = original.prefs.copy(theme=DisplayMode.DARK,world="reef",reduced=true)
         Assert.assertEquals(expected,runBlocking { Store(ui.activity.application).load() }.prefs)
         Assert.assertEquals(original.copy(prefs=expected),session.book)
     }
 
     @Test fun illustratedScenesInBothModes() {
         fixture()
-        for (world in World.entries) for (mode in listOf("Light","Dark")) {
+        for (world in World.entries) for (mode in listOf(DisplayMode.LIGHT, DisplayMode.DARK)) {
             ui.runOnIdle { session.preferences { copy(theme=mode,world=world.id) } }
             ready()
             ui.onNodeWithContentDescription("Complete Pay electricity bill").assertIsDisplayed()
-            capture(world.id + "-" + mode.lowercase())
+            capture(world.id + "-" + mode.name.lowercase())
         }
     }
 
@@ -116,14 +116,14 @@ class AppearanceTest : WorkspaceFixture() {
         fixture()
         val export = System.getenv("TASKS_CAPTURE_MOTION") == "1"
         val prefs = session.book.prefs
-        val base = prefs.copy(theme="Dark")
+        val base = prefs.copy(theme=DisplayMode.DARK)
         val samples = if (export) World.entries.flatMap { world ->
-            listOf("Dark","Light").map { prefs.copy(world = world.id,theme = it) }
+            listOf(DisplayMode.DARK, DisplayMode.LIGHT).map { prefs.copy(world = world.id,theme = it) }
         } else listOf(base)
         for (sample in samples + base.copy(reduced=true)) {
             ui.runOnIdle { session.preferences { sample } }
             ready()
-            val folder = if (sample.reduced) "reduced" else "motion/" + sample.world + "-" + sample.theme.lowercase()
+            val folder = if (sample.reduced) "reduced" else "motion/" + sample.world + "-" + sample.theme.name.lowercase()
             capture("$folder/start")
             val node=ui.onNodeWithContentDescription("Complete Pay electricity bill")
             ui.mainClock.autoAdvance=false
@@ -155,7 +155,7 @@ class AppearanceTest : WorkspaceFixture() {
 
     @Test fun homeScreenPreviewSharesPaletteAndPublishesCountsOnly() {
         fixture()
-        ui.runOnIdle { session.preferences { copy(world="christmas",theme="Dark") } }
+        ui.runOnIdle { session.preferences { copy(world="christmas",theme=DisplayMode.DARK) } }
         ready()
         ui.onNodeWithContentDescription("Appearance").performClick()
         ui.onNodeWithText("Today widget").performScrollTo().performClick()
@@ -176,7 +176,7 @@ class AppearanceTest : WorkspaceFixture() {
                 Assert.assertEquals("Today",title.text.toString())
                 Assert.assertEquals("Mon, 14 Dec",date.text.toString())
                 Assert.assertEquals("3 of 10 done",progress.text.toString())
-                Assert.assertEquals(palette.btn.toArgb(),progress.currentTextColor)
+                Assert.assertEquals(palette.primary.toArgb(),progress.currentTextColor)
                 Assert.assertEquals(palette.ink.toArgb(),title.currentTextColor)
                 val path = layout.findViewById<android.widget.ImageView>(R.id.widget_path)
                 Assert.assertEquals(android.view.View.VISIBLE,path.visibility)
@@ -198,7 +198,7 @@ class AppearanceTest : WorkspaceFixture() {
 
     @Test fun theSelectedPaletteTravelsThroughSecondaryScreensAndSheets() {
         fixture()
-        ui.runOnIdle { session.preferences { copy(theme="Dark",world="festival") } }
+        ui.runOnIdle { session.preferences { copy(theme=DisplayMode.DARK,world="festival") } }
         ready()
         click("More")
         capture("lanterns-more")

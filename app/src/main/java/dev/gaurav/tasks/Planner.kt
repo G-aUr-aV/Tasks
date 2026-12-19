@@ -27,7 +27,7 @@ val intervals = listOf("Never", "Daily", "Weekly", "Monthly", "Yearly")
 
 @Serializable
 data class Preferences(
-    val theme: String = "System", val scale: Float = 1f, val reduced: Boolean = false,
+    val theme: DisplayMode = DisplayMode.SYSTEM, val scale: Float = 1f, val reduced: Boolean = false,
     val zone: String = "", val sunday: Boolean = false, val carry: Boolean = true,
     val start: String = "Today", val snooze: Int = 10, val tracker: String = "",
     val notifications: Boolean = true,
@@ -101,7 +101,7 @@ data class Book(
     fun validate(): Book = validateChangesFrom(null)
 
     internal fun validateChangesFrom(previous: Book?): Book {
-        require(format == 1 && prefs.theme in displayModes)
+        require(format == 1)
         require(prefs.scale in 0.8f..1.6f && prefs.snooze in 1..1440)
         require(Page.starts.any { it.startId == prefs.start })
         require(prefs.tracker.isEmpty() || validTracker(prefs.tracker))

@@ -61,7 +61,7 @@ import dev.gaurav.tasks.R.drawable as I
     Panel(focus=true){
         BasicTextField(value,Modifier.fillMaxWidth().heightIn(min=165.dp,max=340.dp).padding(17.dp)
             .semantics {contentDescription="Notes and checklist"},textStyle=style(16,400,lh=25),cursorBrush=SolidColor(c.action),
-            decorator={inner -> if(value.text.isEmpty())Txt("Write notes or add checklist items…",15,400,c.mut);inner()})
+            decorator={inner -> if(value.text.isEmpty())Txt("Write notes or add checklist items…",15,400,c.muted);inner()})
         Line()
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal=4.dp)){
             Hit(I.ic_list_check,"Add checklist item"){wrap(if(value.selection.min==0||value.text[value.selection.min-1]=='\n')"- [ ] " else "\n- [ ] ","")}
@@ -86,7 +86,7 @@ import dev.gaurav.tasks.R.drawable as I
     val focus=remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     OutlinedTextField(state=input,modifier=Modifier.fillMaxWidth().focusRequester(focus),
-        label={ Txt("Checklist step",14,500,c.mut) },textStyle=style(16,500),shape=RoundedCornerShape(16.dp),
+        label={ Txt("Checklist step",14,500,c.muted) },textStyle=style(16,500),shape=RoundedCornerShape(16.dp),
         lineLimits=TextFieldLineLimits.SingleLine,
         keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences,imeAction=ImeAction.Done),
         onKeyboardAction={ submit() })

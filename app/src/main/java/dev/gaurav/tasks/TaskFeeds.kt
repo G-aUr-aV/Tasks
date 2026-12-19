@@ -110,7 +110,7 @@ fun Search(s: Session, b: Book) {
                 cursorBrush=SolidColor(c.action),
                 decorator={ inner ->
                     Box(Modifier.fillMaxWidth(), contentAlignment=Alignment.CenterStart) {
-                        if (s.query.isEmpty()) Txt("Tasks, notes, projects…",16,400,c.mut,lines=1)
+                        if (s.query.isEmpty()) Txt("Tasks, notes, projects…",16,400,c.muted,lines=1)
                         inner()
                     }
                 })
@@ -123,8 +123,8 @@ fun Search(s: Session, b: Book) {
             val selected=scope==option
             Box(Modifier.heightIn(min=48.dp).clip(CircleShape).semantics { this.selected=selected }
                 .clickable(role=Role.Tab) { s.searchScope=option },Alignment.Center) {
-                Box(Modifier.background(if(selected)c.btn else c.panel,CircleShape).padding(horizontal=16.dp,vertical=8.dp)) {
-                    Txt(option.label,14,600,if(selected)c.on else c.mut)
+                Box(Modifier.background(if(selected)c.primary else c.panel,CircleShape).padding(horizontal=16.dp,vertical=8.dp)) {
+                    Txt(option.label,14,600,if(selected)c.onPrimary else c.muted)
                 }
             }
         }
@@ -190,7 +190,7 @@ fun Trash(s: Session, b: Book) {
                     Column(Modifier.weight(1f)) {
                         Txt(task.title,16,600)
                         Gap(6)
-                        Txt("Returns to " + if(task.done==0L)"All tasks" else "Done",13,500,c.mut)
+                        Txt("Returns to " + if(task.done==0L)"All tasks" else "Done",13,500,c.muted)
                     }
                     Space()
                     Action("Restore",Modifier,soft=true) { s.trash(task) }

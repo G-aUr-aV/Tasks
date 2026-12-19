@@ -38,7 +38,7 @@ fun More(s: Session,b: Book) {
         Line(52)
         MenuRow("Done",I.ic_circle_check,value=b.finished.size.toString(),iconColor=c.success) { s.go(Page.DONE) }
         Line(52)
-        MenuRow("Trash",I.ic_trash,value=b.removed.size.toString(),iconColor=c.mut) { s.go(Page.TRASH) }
+        MenuRow("Trash",I.ic_trash,value=b.removed.size.toString(),iconColor=c.muted) { s.go(Page.TRASH) }
     }
     Gap(16)
     Section("Projects","New project",s::newProject)
@@ -75,7 +75,7 @@ private fun AppearanceBanner(s: Session, prefs: Preferences) {
                 IconPic(I.ic_chevron_right,17,c.action)
             }
             Gap(8)
-            Txt(c.world.title+" · "+prefs.theme,if (compact) 17 else 19,700)
+            Txt(c.world.title+" · "+prefs.theme.title,if (compact) 17 else 19,700)
         }
     }
 }
@@ -141,7 +141,7 @@ fun ProjectPage(s: Session,b: Book) {
                     Column(Modifier.weight(1f)) {
                         Txt(project.name,26,700,modifier=Modifier.semantics { heading() })
                         Gap(2)
-                        Txt("${open.size} open   ·   ${done.size} done",14,500,c.mut)
+                        Txt("${open.size} open   ·   ${done.size} done",14,500,c.muted)
                     }
                 }
                 if (project.description.isNotBlank()) Hint(project.description)
@@ -172,7 +172,7 @@ fun ProjectEditor(s: Session,b: Book) {
     val guessed=ProjectSymbol.forProject(project.copy(symbol=""))
     Head(s.page.title,s::back)
     Field("Project name",project.name,{ s.projectDraft=project.copy(name=it.take(120)) })
-    if(duplicate) Txt("That name is already in use.",14,500,c.warn)
+    if(duplicate) Txt("That name is already in use.",14,500,c.warning)
     Gap()
     Field("Description",project.description,{s.projectDraft=project.copy(description=it)},2)
     Gap()
@@ -185,7 +185,7 @@ fun ProjectEditor(s: Session,b: Book) {
                     contentDescription=projectColors[i]
                 }.clickable(role=Role.RadioButton) { s.projectDraft=project.copy(color=i) },Alignment.Center) {
                     Dot(hue,34)
-                    if (i==project.color) IconPic(I.ic_check,23,c.on)
+                    if (i==project.color) IconPic(I.ic_check,23,c.onPrimary)
                 }
             }
         }
@@ -206,7 +206,7 @@ fun ProjectEditor(s: Session,b: Book) {
                     contentDescription=item.label+" icon"
                 }.clickable(role=Role.RadioButton) { s.projectDraft=project.copy(symbol=item.id) }
                     .then(if(active)Modifier.background(color) else Modifier),Alignment.Center) {
-                    IconPic(item.icon,22,if(active)c.on else color)
+                    IconPic(item.icon,22,if(active)c.onPrimary else color)
                 }
             }
         }

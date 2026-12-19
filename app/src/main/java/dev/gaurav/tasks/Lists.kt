@@ -41,7 +41,7 @@ fun Today(s: Session, b: Book, day: LocalDate) {
                     verticalAlignment = Alignment.CenterVertically) {
                     Txt("To do", 23, 700, modifier = Modifier.semantics { heading() })
                     Space(9)
-                    Txt(tasks.size.toString(), 18, 500, c.mut)
+                    Txt(tasks.size.toString(), 18, 500, c.muted)
                     Spacer(Modifier.weight(1f))
                     Box(Modifier.heightIn(min = 48.dp).clip(CircleShape)
                         .clickable(role = Role.Button) { s.startFocus(tasks) }, Alignment.Center) {
@@ -67,9 +67,9 @@ fun Today(s: Session, b: Book, day: LocalDate) {
                     IconPic(I.ic_circle_check, 20, c.success)
                     Space(10)
                     Txt("Completed today", 16, 600, c.ink, Modifier.weight(1f))
-                    Txt("$count", 16, 500, c.mut)
+                    Txt("$count", 16, 500, c.muted)
                     Space(10)
-                    IconPic(if (showDone) I.ic_chevron_down else I.ic_chevron_right, 18, c.mut,
+                    IconPic(if (showDone) I.ic_chevron_down else I.ic_chevron_right, 18, c.muted,
                         if (showDone) "Collapse" else "Expand")
                 }
             }
@@ -106,7 +106,7 @@ fun TaskRow(s: Session, t: Task, modifier: Modifier = Modifier, divider: Boolean
     val checked = chosen || done
     fun select() { s.selected = if (chosen) selection - t.id else selection.orEmpty() + t.id }
     val shape = if (selection != null) RoundedCornerShape(6.dp) else CircleShape
-    val stroke = if (done) c.success else if (chosen) c.btn else color
+    val stroke = if (done) c.success else if (chosen) c.primary else color
     val today = s.page == Page.TODAY
     Column(modifier.fillMaxWidth().background(if (chosen) c.soft else Color.Transparent)) {
         if (divider) Line(if (today) 62 else 52)
@@ -117,14 +117,14 @@ fun TaskRow(s: Session, t: Task, modifier: Modifier = Modifier, divider: Boolean
             }.clickable(role = Role.Checkbox) { if (selection != null) select() else s.toggle(t) }, Alignment.Center) {
                 Box(Modifier.size(24.dp).border(2.dp, stroke, shape)
                     .background(if (checked) stroke else stroke.copy(.09f), shape), Alignment.Center) {
-                    if (checked) IconPic(I.ic_check, 18, c.on)
+                    if (checked) IconPic(I.ic_check, 18, c.onPrimary)
                 }
             }
             Space(4)
             Column(Modifier.weight(1f).heightIn(min = 56.dp).clickable(
                 onClickLabel = if (selection != null) "Select task" else "Open details"
             ) { if (selection != null) select() else s.details(t) }.padding(top = 15.dp, bottom = 13.dp)) {
-                Txt(t.title, 17, 600, if (done) c.mut else c.ink, lh = 23, strike = done)
+                Txt(t.title, 17, 600, if (done) c.muted else c.ink, lh = 23, strike = done)
                 TaskMetadata(s, t, project, color)
             }
             Space(4)
@@ -151,7 +151,7 @@ private fun TaskMetadata(s: Session, t: Task, project: Project?, color: Color) {
             if (showPlan) Meta(I.ic_calendar_week, t.plan.dayLabel(day))
             if (t.deadline.isNotEmpty()) {
                 val due = t.deadline.dayLabel(day).let { if (it == "Today") "today" else it }
-                Meta(I.ic_flag, "Due $due", if (t.deadline <= day.toString() || t.plan > t.deadline) c.warn else c.mut)
+                Meta(I.ic_flag, "Due $due", if (t.deadline <= day.toString() || t.plan > t.deadline) c.warning else c.muted)
             }
             if (t.reminder > 0) Meta(I.ic_bell, t.reminder.clock(s.zone))
             if (t.repeat != "Never") Meta(I.ic_repeat, t.repeat)
@@ -161,7 +161,7 @@ private fun TaskMetadata(s: Session, t: Task, project: Project?, color: Color) {
 }
 
 @Composable
-fun Meta(icon: Int, text: String, color: Color = c.mut) {
+fun Meta(icon: Int, text: String, color: Color = c.muted) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconPic(icon, 15, color)
         Space(4)

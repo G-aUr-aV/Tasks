@@ -31,7 +31,7 @@ class AdaptiveLayoutTest : WorkspaceFixture() {
     @Test @Config(qualifiers="en-rUS-w800dp-h1080dp-notnight-mdpi")
     fun tabletHasASideRailAndOneEditor() {
         fixture()
-        ui.runOnIdle { session.preferences { copy(world="reef",theme="Dark") } }
+        ui.runOnIdle { session.preferences { copy(world="reef",theme=DisplayMode.DARK) } }
         ready()
         ui.onNodeWithContentDescription("Task title").assertIsDisplayed()
         ui.onNodeWithText("Upcoming").assertIsDisplayed()

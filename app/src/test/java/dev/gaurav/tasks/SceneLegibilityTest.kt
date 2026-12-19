@@ -39,7 +39,7 @@ class SceneLegibilityTest : WorkspaceFixture() {
         }
         val failures = mutableListOf<String>()
         val background = Bitmap.createBitmap(412,348,Bitmap.Config.ARGB_8888)
-        for (world in World.entries) for (mode in displayModes.drop(1)) {
+        for (world in World.entries) for (mode in DisplayMode.entries.drop(1)) {
             val palette = Preferences(world = world.id, theme = mode).palette(false)
             ui.runOnIdle { active.value = palette }
             ui.waitForIdle()
@@ -60,7 +60,7 @@ class SceneLegibilityTest : WorkspaceFixture() {
                 }
                 check("title",palette.ink,22..142,20..68,3f)
                 check("date",palette.ink,22..139,70..104,4.5f)
-                check("progress",palette.btn,22..150,110..140,4.5f)
+                check("progress",palette.primary,22..150,110..140,4.5f)
                 top += height
             }
         }

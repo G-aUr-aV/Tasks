@@ -31,13 +31,13 @@ fun Appearance(s: Session, b: Book) {
                 val palette = world.preview()
                 val shape = RoundedCornerShape(16.dp)
                 Column(Modifier.weight(1f).clip(shape).background(palette.panel)
-                    .then(if (active) Modifier.border(2.dp, c.btn, shape) else Modifier)
+                    .then(if (active) Modifier.border(2.dp, c.primary, shape) else Modifier)
                     .semantics { selected = active }
                     .clickable(role = Role.RadioButton) { s.preferences { chooseWorld(world, day) } }) {
                     Panorama(palette, Modifier.fillMaxWidth().aspectRatio(SCENE_ASPECT))
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Txt(world.title, 15, 600, palette.ink, Modifier.weight(1f))
-                        if (active) IconPic(I.ic_circle_check, 20, palette.btn)
+                        if (active) IconPic(I.ic_circle_check, 20, palette.primary)
                     }
                 }
             }
@@ -87,12 +87,12 @@ fun SceneStrip(choose: (World) -> Unit) {
             val palette = scene.preview()
             val shape = RoundedCornerShape(16.dp)
             val active = c.world == scene
-            Box(Modifier.size(89.dp, 68.dp).clip(shape).then(if(active) Modifier.border(2.dp,c.btn,shape) else Modifier)
+            Box(Modifier.size(89.dp, 68.dp).clip(shape).then(if(active) Modifier.border(2.dp,c.primary,shape) else Modifier)
                 .semantics { selected = active; contentDescription = scene.title }
                 .clickable(role = Role.RadioButton) { choose(scene) }) {
                 SceneImage(palette.art, Modifier.matchParentSize())
-                if (active) Box(Modifier.padding(6.dp).size(22.dp).background(c.btn, androidx.compose.foundation.shape.CircleShape),
-                    Alignment.Center) { IconPic(I.ic_check, 16, c.on) }
+                if (active) Box(Modifier.padding(6.dp).size(22.dp).background(c.primary, androidx.compose.foundation.shape.CircleShape),
+                    Alignment.Center) { IconPic(I.ic_check, 16, c.onPrimary) }
             }
         }
     }
@@ -100,31 +100,30 @@ fun SceneStrip(choose: (World) -> Unit) {
 
 
 @Composable
-private fun DisplaySelector(selectedMode: String, choose: (String) -> Unit) {
-    val perRow = if (compact) 2 else displayModes.size
+private fun DisplaySelector(selectedMode: DisplayMode, choose: (DisplayMode) -> Unit) {
+    val perRow = if (compact) 2 else DisplayMode.entries.size
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.panel).padding(4.dp)) {
-        displayModes.chunked(perRow).forEach { modes ->
+        DisplayMode.entries.chunked(perRow).forEach { modes ->
             Row(Modifier.fillMaxWidth()) {
                 modes.forEach { mode ->
                     val active = selectedMode == mode
-                    val color = if (active) c.btn else c.mut
+                    val color = if (active) c.primary else c.muted
                     val icon = when(mode) {
-                        "System" -> I.ic_monitor_smartphone
-                        "Light" -> I.ic_sun
-                        "Dark" -> I.ic_moon
-                        else -> I.ic_moon
+                        DisplayMode.SYSTEM -> I.ic_monitor_smartphone
+                        DisplayMode.LIGHT -> I.ic_sun
+                        DisplayMode.DARK, DisplayMode.BLACK -> I.ic_moon
                     }
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
                         .then(if (active) Modifier.background(c.selected) else Modifier)
                         .semantics { selected = active }
                         .clickable(role = Role.RadioButton) { choose(mode) }
                         .padding(vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (mode == "Pure black") {
+                        if (mode == DisplayMode.BLACK) {
                             Box(Modifier.size(20.dp).border(1.7.dp,color,androidx.compose.foundation.shape.CircleShape)
                                 .background(androidx.compose.ui.graphics.Color.Black,androidx.compose.foundation.shape.CircleShape))
                         } else IconPic(icon,20,color)
                         Gap(4)
-                        Txt(mode,13,if (active) 700 else 500,if (active) c.ink else c.mut,center=true)
+                        Txt(mode.title,13,if (active) 700 else 500,if (active) c.ink else c.muted,center=true)
                     }
                 }
             }

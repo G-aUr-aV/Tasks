@@ -5,10 +5,27 @@ import java.time.LocalDate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import dev.gaurav.tasks.R.drawable as Art
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 // Persist the ids, never the order. The existing theme field stores the display mode.
 val projectColors = listOf("Amber", "Green", "Purple", "Pink", "Blue", "Olive")
-val displayModes = listOf("System", "Light", "Dark", "Pure black")
+
+// Keep the serialized names compatible with existing files even if display copy changes.
+@Serializable
+enum class DisplayMode(val title: String) {
+    @SerialName("System") SYSTEM("System"),
+    @SerialName("Light") LIGHT("Light"),
+    @SerialName("Dark") DARK("Dark"),
+    @SerialName("Pure black") BLACK("Pure black");
+
+    fun isDark(systemDark: Boolean) = when(this) {
+        SYSTEM -> systemDark
+        LIGHT -> false
+        DARK, BLACK -> true
+    }
+}
+
 
 data class Inks(
     val canvas: Int,
@@ -79,12 +96,7 @@ fun Preferences.toggleRotation(today: LocalDate) = copy(
 )
 
 fun Preferences.palette(systemDark: Boolean, day: LocalDate = LocalDate.now(zoneId())): Palette {
-    val dark = when (theme) {
-        "Dark", "Pure black" -> true
-        "Light" -> false
-        else -> systemDark
-    }
-    return Palette(worldOn(day), dark, theme == "Pure black")
+    return Palette(worldOn(day), theme.isDark(systemDark), theme == DisplayMode.BLACK)
 }
 
 private fun rgb(n: Int) = Color(n or 0xff000000.toInt())
@@ -100,15 +112,15 @@ class Palette(val world: World, val dark: Boolean, val black: Boolean = false) {
     val sheet = lerp(panel, base, if (dark) .42f else .62f)
     val strong = lerp(panel, ink, if (dark) .085f else .045f)
     val line = lerp(base, ink, if (dark) .145f else .17f)
-    val mut = lerp(panel, ink, if (dark) .74f else .75f)
-    val btn = rgb(values.primary)
-    val on = if (dark) rgb(values.canvas) else Color.White
+    val muted = lerp(panel, ink, if (dark) .74f else .75f)
+    val primary = rgb(values.primary)
+    val onPrimary = if (dark) rgb(values.canvas) else Color.White
     val action = rgb(values.link)
     val accent = rgb(values.accent)
     val soft = lerp(panel, action, if (dark) .105f else .085f)
-    val selected = lerp(base, btn, if (dark) .16f else .125f)
+    val selected = lerp(base, primary, if (dark) .16f else .125f)
     val success = pair(0x006047, 0x79E7C0)
-    val warn = pair(0x963023, 0xFFAEA2)
+    val warning = pair(0x963023, 0xFFAEA2)
     val danger = pair(0xA31836, 0xFFA3AF)
     val onDanger = if (dark) rgb(0x400917) else Color.White
     val inverse = lerp(ink, base, .055f)

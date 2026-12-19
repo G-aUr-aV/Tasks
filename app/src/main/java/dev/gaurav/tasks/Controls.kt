@@ -26,26 +26,26 @@ import dev.gaurav.tasks.R.drawable as I
 @Composable fun Field(label:String,value:String,onChange:(String)->Unit,lines:Int=1,
     hint:String="",keyboard:KeyboardType=KeyboardType.Text) {
     OutlinedTextField(value,onChange,Modifier.fillMaxWidth().background(c.panel,RoundedCornerShape(16.dp)),
-        label={Txt(label,14,500,c.mut)},placeholder={ if(hint.isNotBlank())Txt(hint,15,400,c.mut) },
+        label={Txt(label,14,500,c.muted)},placeholder={ if(hint.isNotBlank())Txt(hint,15,400,c.muted) },
         singleLine=lines==1,minLines=lines,maxLines=if(lines>1) Int.MAX_VALUE else 1,
         keyboardOptions=KeyboardOptions(keyboardType=keyboard,
             capitalization=if(keyboard!=KeyboardType.Text)KeyboardCapitalization.None else KeyboardCapitalization.Sentences),
         textStyle=style(17,500),shape=RoundedCornerShape(16.dp),
-        colors=OutlinedTextFieldDefaults.colors(unfocusedBorderColor=c.mut.copy(.35f),focusedBorderColor=c.action))
+        colors=OutlinedTextFieldDefaults.colors(unfocusedBorderColor=c.muted.copy(.35f),focusedBorderColor=c.action))
 }
 @Composable fun Tabs(names:List<String>,active:String,choose:(String)->Unit){
-    Row(Modifier.fillMaxWidth().background(c.mut.copy(.10f),RoundedCornerShape(17.dp)).padding(4.dp)){
+    Row(Modifier.fillMaxWidth().background(c.muted.copy(.10f),RoundedCornerShape(17.dp)).padding(4.dp)){
         names.forEach { name ->
             val selected=name==active
             val shape=RoundedCornerShape(14.dp)
             Box(Modifier.weight(1f).heightIn(min=46.dp).then(if(selected) Modifier.shadow(2.dp,shape).background(c.strong)
                 else Modifier.clip(shape)).semantics { this.selected=selected }.clickable(role=Role.Tab){choose(name)},Alignment.Center) {
-                Txt(name,14,if(selected)600 else 500,if(selected)c.action else c.mut,center=true)
+                Txt(name,14,if(selected)600 else 500,if(selected)c.action else c.muted,center=true)
             }
         }
     }
 }
-@Composable fun Hint(body:String) { Txt(body,15,400,c.mut,Modifier.padding(horizontal=6.dp,vertical=10.dp),lh=22) }
+@Composable fun Hint(body:String) { Txt(body,15,400,c.muted,Modifier.padding(horizontal=6.dp,vertical=10.dp),lh=22) }
 @Composable fun Choices(options:List<String>,choice:String,select:(String)->Unit){
     Panel {
         options.forEachIndexed { i,label ->
@@ -66,7 +66,7 @@ import dev.gaurav.tasks.R.drawable as I
         Hit(I.ic_chevron_right,"Next month"){ if(ym.year<9999||ym.monthValue<12)month=ym.plusMonths(1).toString() }
     }
     Row {
-        (if(sunday)"SMTWTFS" else "MTWTFSS").forEach { Txt(it.toString(),13,500,c.mut,Modifier.weight(1f),center=true) }
+        (if(sunday)"SMTWTFS" else "MTWTFSS").forEach { Txt(it.toString(),13,500,c.muted,Modifier.weight(1f),center=true) }
     }
     Gap(8)
     val tasks = s.book.tasks
@@ -92,10 +92,10 @@ import dev.gaurav.tasks.R.drawable as I
                             if(date.toString() in planned) stateDescription="Has tasks" }
                         .clickable { onDate(date.toString()) },Alignment.Center) {
                         Box(Modifier.size(40.dp).then(when{
-                            sel -> Modifier.background(c.btn,CircleShape)
+                            sel -> Modifier.background(c.primary,CircleShape)
                             date==s.day -> Modifier.border(1.4.dp,c.action,CircleShape)
                             else -> Modifier
-                        }),Alignment.Center){ Txt("$n",16,if(sel)600 else 400,if(sel)c.on else c.ink) }
+                        }),Alignment.Center){ Txt("$n",16,if(sel)600 else 400,if(sel)c.onPrimary else c.ink) }
                         if(date.toString() in planned && !sel) Box(Modifier.align(Alignment.BottomCenter)){ Dot(c.success,4) }
                     }
                 }
@@ -107,9 +107,9 @@ import dev.gaurav.tasks.R.drawable as I
 @Composable fun PasswordField(label:String, state:TextFieldState) {
     var visible by remember { mutableStateOf(false) }
     OutlinedSecureTextField(state,Modifier.fillMaxWidth().background(c.panel,RoundedCornerShape(16.dp)),
-        label={Txt(label,14,500,c.mut)},
+        label={Txt(label,14,500,c.muted)},
         textObfuscationMode=if(visible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
         trailingIcon={ Hit(if(visible)I.ic_eye_off else I.ic_eye,if(visible)"Hide password" else "Show password"){visible=!visible} },
         textStyle=style(17,500),shape=RoundedCornerShape(16.dp),
-        colors=OutlinedTextFieldDefaults.colors(unfocusedBorderColor=c.mut.copy(.35f),focusedBorderColor=c.action))
+        colors=OutlinedTextFieldDefaults.colors(unfocusedBorderColor=c.muted.copy(.35f),focusedBorderColor=c.action))
 }

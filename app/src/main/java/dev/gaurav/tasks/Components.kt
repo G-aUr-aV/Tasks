@@ -24,9 +24,9 @@ import dev.gaurav.tasks.R.drawable as I
         textAlign=if(center) TextAlign.Center else TextAlign.Start,
         textDecoration=if(strike) TextDecoration.LineThrough else null)
 }
-@Composable fun IconPic(icon:Int,size:Int=22,color:Color=c.mut,label:String?=null) =
+@Composable fun IconPic(icon:Int,size:Int=22,color:Color=c.muted,label:String?=null) =
     Icon(painterResource(icon),label,Modifier.size(size.dp),tint=color)
-@Composable fun Hit(icon:Int,label:String,color:Color=c.mut,click:()->Unit) {
+@Composable fun Hit(icon:Int,label:String,color:Color=c.muted,click:()->Unit) {
     Box(Modifier.size(48.dp).clip(CircleShape).clickable(role=Role.Button,onClick=click),
         contentAlignment=Alignment.Center) { IconPic(icon,22,color,label) }
 }
@@ -44,8 +44,8 @@ import dev.gaurav.tasks.R.drawable as I
     Action(label,Modifier.fillMaxWidth(),soft,icon,enabled,danger,click)
 @Composable fun Action(label:String, modifier:Modifier,soft:Boolean=false,icon:Int?=null,
     enabled:Boolean=true,danger:Boolean=false,click:()->Unit) {
-    val bg=when { !enabled -> c.strong; danger -> c.danger; soft -> c.soft; else -> c.btn }
-    val fg=when { !enabled -> c.mut; danger -> c.onDanger; soft -> c.action; else -> c.on }
+    val bg=when { !enabled -> c.strong; danger -> c.danger; soft -> c.soft; else -> c.primary }
+    val fg=when { !enabled -> c.muted; danger -> c.onDanger; soft -> c.action; else -> c.onPrimary }
     Row(modifier.heightIn(min=48.dp).clip(RoundedCornerShape(16.dp))
         .background(bg)
         .clickable(enabled=enabled,role=Role.Button,onClick=click).padding(horizontal=16.dp,vertical=10.dp),
@@ -64,7 +64,7 @@ import dev.gaurav.tasks.R.drawable as I
         Row(Modifier.widthIn(max=240.dp).heightIn(min=34.dp).background(if(on)c.soft else c.strong,shape)
             .padding(horizontal=10.dp,vertical=6.dp),
             verticalAlignment=Alignment.CenterVertically) {
-            if(icon!=null){ IconPic(icon,18,if(on)c.action else c.mut);Space(4) }
+            if(icon!=null){ IconPic(icon,18,if(on)c.action else c.muted);Space(4) }
             Txt(label,13,500,if(on)c.action else c.ink,lines=1)
         }
     }
@@ -87,20 +87,20 @@ import dev.gaurav.tasks.R.drawable as I
         }
         Column(Modifier.weight(1f)) {
             Txt(title,16,600,if(danger)c.danger else c.ink)
-            if(sub.isNotBlank()) { Gap(3); Txt(sub,13,400,c.mut,lh=19) }
+            if(sub.isNotBlank()) { Gap(3); Txt(sub,13,400,c.muted,lh=19) }
             if (value.isNotEmpty() && (compact && value.length>3 || value.length>16)) {
                 Gap(3)
-                Txt(value, 14, 500, c.mut)
+                Txt(value, 14, 500, c.muted)
             }
         }
-        if(value.isNotEmpty() && (!compact || value.length<=3) && value.length<=16) { Space();Txt(value,14,500,c.mut,Modifier.widthIn(max=115.dp)) }
+        if(value.isNotEmpty() && (!compact || value.length<=3) && value.length<=16) { Space();Txt(value,14,500,c.muted,Modifier.widthIn(max=115.dp)) }
         if(switch!=null) Switch(switch,null)
         else if(click!=null){ Space(4);IconPic(I.ic_chevron_right,18) }
     }
 }
 @Composable fun Dot(color:Color,size:Int=9) = Box(Modifier.size(size.dp).background(color,CircleShape))
 @Composable fun Info(title:String,body:String,icon:Int=I.ic_alert_triangle,warning:Boolean=true) {
-    val color=if(warning)c.warn else c.action
+    val color=if(warning)c.warning else c.action
     Row(Modifier.fillMaxWidth().background(color.copy(.09f),RoundedCornerShape(18.dp)).padding(16.dp)){
         IconPic(icon,22,color);Space(12)
         Column { Txt(title,16,600,color);Gap(4);Txt(body,14,400,c.ink,lh=21) }
@@ -111,7 +111,7 @@ import dev.gaurav.tasks.R.drawable as I
         Box(Modifier.size(88.dp).background(c.soft,CircleShape),Alignment.Center){
             IconPic(icon,38,c.action)
         }
-        Gap(10);Txt(title,24,600,center=true);Gap(11);Txt(body,15,400,c.mut,lh=22,center=true)
+        Gap(10);Txt(title,24,600,center=true);Gap(11);Txt(body,15,400,c.muted,lh=22,center=true)
         if(action!=null){Gap(22);Action(action,Modifier.widthIn(min=224.dp),true,click=click)}
     }
 }

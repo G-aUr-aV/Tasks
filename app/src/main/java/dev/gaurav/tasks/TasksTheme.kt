@@ -58,15 +58,15 @@ fun style(z: Int = 16, w: Int = 500, color: Color = c.ink, lh: Int = (z * 1.37).
     type(z, w, lh).copy(color = color)
 
 internal fun Palette.scheme() = (if (dark) darkColorScheme() else lightColorScheme()).copy(
-    primary = btn, onPrimary = on, primaryContainer = selected, onPrimaryContainer = ink,
-    secondary = action, onSecondary = on, secondaryContainer = soft, onSecondaryContainer = ink,
-    tertiary = success, onTertiary = on, tertiaryContainer = lerp(panel, success, .1f), onTertiaryContainer = ink,
+    primary = primary, onPrimary = onPrimary, primaryContainer = selected, onPrimaryContainer = ink,
+    secondary = action, onSecondary = onPrimary, secondaryContainer = soft, onSecondaryContainer = ink,
+    tertiary = success, onTertiary = onPrimary, tertiaryContainer = lerp(panel, success, .1f), onTertiaryContainer = ink,
     background = base, onBackground = ink, surface = sheet, onSurface = ink,
-    surfaceVariant = strong, onSurfaceVariant = mut, surfaceTint = btn,
+    surfaceVariant = strong, onSurfaceVariant = muted, surfaceTint = primary,
     surfaceBright = if (dark) strong else panel, surfaceDim = if (dark) base else strong,
     surfaceContainerLowest = base, surfaceContainerLow = sheet, surfaceContainer = panel,
     surfaceContainerHigh = lerp(panel, strong, .6f), surfaceContainerHighest = strong,
-    outline = mut, outlineVariant = line, inverseSurface = inverse, inverseOnSurface = base,
+    outline = muted, outlineVariant = line, inverseSurface = inverse, inverseOnSurface = base,
     inversePrimary = inverseAction, error = danger, onError = onDanger,
     errorContainer = lerp(panel, danger, .10f), onErrorContainer = danger,
 )

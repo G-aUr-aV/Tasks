@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
     val copyScope=rememberCoroutineScope()
     ModalBottomSheet(onDismissRequest={s.sheet=Sheet.NONE},sheetState=state,containerColor=c.sheet,
         shape=RoundedCornerShape(topStart=28.dp,topEnd=28.dp),
-        dragHandle={Box(Modifier.padding(top=10.dp,bottom=14.dp).size(38.dp,4.dp).background(c.mut.copy(.36f),CircleShape))}){
+        dragHandle={Box(Modifier.padding(top=10.dp,bottom=14.dp).size(38.dp,4.dp).background(c.muted.copy(.36f),CircleShape))}){
         key(name) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(bottom=24.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {

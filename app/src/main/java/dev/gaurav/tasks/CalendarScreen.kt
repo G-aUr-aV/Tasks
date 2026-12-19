@@ -77,7 +77,7 @@ import dev.gaurav.tasks.R.drawable as I
             Gap(12)
             Txt(if(connected) DAYLIGHT_LIST else "On your calendar",23,650)
             Gap(6)
-            Txt(if(connected)settings.owner else "See dated tasks in Calendar and check them off in either app.",15,400,c.mut,lh=22)
+            Txt(if(connected)settings.owner else "See dated tasks in Calendar and check them off in either app.",15,400,c.muted,lh=22)
             Gap()
             if(connected) {
                 Txt(if(settings.last==0L)"First sync pending" else "Last sync  ·  "+settings.last.stamp(s.zone),14,500)

@@ -46,7 +46,7 @@ class RecordChangesTest {
         assertEquals(30,book.versions.size)
         change(book.move(setOf(writer.id,other.id),"2026-12-17"))
         change(book.toggle(book.task(writer.id)!!,1797246000000))
-        change(book.copy(prefs=book.prefs.copy(world="reef",theme="Dark")))
+        change(book.copy(prefs=book.prefs.copy(world="reef",theme=DisplayMode.DARK)))
         change(short)
         change(Book())
         checkDiff(book,book)
@@ -59,9 +59,9 @@ class RecordChangesTest {
         val changes=RecordChanges(book,edit)
         assertEquals(setOf("t:7999","v:7999:0"),changes.writes.map { it.key }.toSet())
         assertTrue(changes.removals.isEmpty())
-        val theme=edit.copy(prefs=Preferences(theme="Pure black",world="dunes"))
+        val theme=edit.copy(prefs=Preferences(theme=DisplayMode.BLACK,world="dunes"))
         assertEquals("prefs",RecordChanges(edit,theme).writes.single().key)
-        assertTrue(runCatching { theme.copy(prefs=Preferences(theme="Invalid")).validateChangesFrom(edit) }.isFailure)
+        assertTrue(runCatching { codec.decodeFromString<Preferences>("""{"theme":"Invalid"}""") }.isFailure)
         assertTrue(runCatching { theme.copy(tasks=tasks+tasks.last()).validateChangesFrom(book) }.isFailure)
     }
 }

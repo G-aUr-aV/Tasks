@@ -20,7 +20,7 @@ import dev.gaurav.tasks.R.drawable as I
         Page.SETTINGS -> {
             Section("Workspace")
             Panel {
-                MenuRow("Appearance",I.ic_palette,c.world.title+" · "+p.theme){s.go(Page.APPEARANCE)};Line(52)
+                MenuRow("Appearance",I.ic_palette,c.world.title+" · "+p.theme.title){s.go(Page.APPEARANCE)};Line(52)
                 MenuRow("Planning",I.ic_sliders_horizontal,"Today, time zone and rollover"){s.go(Page.PLANNING)};Line(52)
                 MenuRow("Reminders",I.ic_timer,"Notifications and snooze"){s.go(Page.REMINDERS)};Line(52)
                 MenuRow("Issue links",I.ic_link,"Open task IDs in your tracker"){s.go(Page.ISSUE_LINKS)}
@@ -62,7 +62,7 @@ import dev.gaurav.tasks.R.drawable as I
             Panel{
                 Column(Modifier.padding(18.dp)){
                     Meta(I.ic_bell,"Tasks  ·  Now");Gap(16)
-                    Txt("Water the plants",19,600);Txt("Home  ·  Today at 20:00",14,400,c.mut);Gap()
+                    Txt("Water the plants",19,600);Txt("Home  ·  Today at 20:00",14,400,c.muted);Gap()
                     Txt("Done       Snooze ${p.snooze} min       Dismiss",14,600,c.action)
                 }
             }

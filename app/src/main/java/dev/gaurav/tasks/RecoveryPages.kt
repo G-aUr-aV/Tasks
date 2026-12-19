@@ -28,7 +28,7 @@ private data class LocalCopy(val file: File, val date: String)
     Head(page.title,s::back)
     if(r.working!=""){
         Panel {Column(Modifier.padding(18.dp)){Txt(r.working,18,600);Gap();LinearProgressIndicator(Modifier.fillMaxWidth());Gap()
-            Txt("Your list is saved on this phone.",14,400,c.mut)}}
+            Txt("Your list is saved on this phone.",14,400,c.muted)}}
         Gap()
     }
     if(r.error.isNotEmpty()){ Info("Couldn’t finish",r.error);Gap() }
@@ -184,7 +184,7 @@ private data class LocalCopy(val file: File, val date: String)
 @Composable fun Compare(label:String,a:String,b:String){
     Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=16.dp),verticalAlignment=Alignment.CenterVertically){
         Txt(label,16,500,modifier=Modifier.weight(1.5f))
-        Txt(a,if(label=="")13 else 16,500,c.mut,Modifier.weight(1f),center=true)
+        Txt(a,if(label=="")13 else 16,500,c.muted,Modifier.weight(1f),center=true)
         Txt(b,if(label=="")13 else 16,600,c.action,Modifier.weight(1f),center=true)
     }
 }
@@ -193,7 +193,7 @@ private data class LocalCopy(val file: File, val date: String)
     Panel{
         Column(Modifier.padding(21.dp)){
             IconPic(icon,35,c.action);Gap(17)
-            Txt(title,25,700);Gap(6);Txt(body,15,400,c.mut,lh=22)
+            Txt(title,25,700);Gap(6);Txt(body,15,400,c.muted,lh=22)
         }
     }
 }
