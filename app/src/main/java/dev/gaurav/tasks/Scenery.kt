@@ -58,9 +58,11 @@ fun DayHead(
         val short = !scenery || tight
         val progress = remember(day) { Animatable(1f) }
         var lastDone by remember(day) { mutableIntStateOf(done) }
-        LaunchedEffect(day, done, reduced, scenery) {
-            val celebrate = done > lastDone && scenery && !reduced
+        var lastArt by remember(day) { mutableIntStateOf(palette.art) }
+        LaunchedEffect(day, done, reduced, scenery, palette.art) {
+            val celebrate = (done > lastDone || palette.art != lastArt) && scenery && !reduced
             lastDone = done
+            lastArt = palette.art
             if (celebrate) {
                 progress.snapTo(0f)
                 progress.animateTo(1f, tween(1140, easing = FastOutSlowInEasing))

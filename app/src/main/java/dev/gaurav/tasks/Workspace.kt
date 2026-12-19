@@ -22,20 +22,12 @@ private val tabs = Page.tabs
 private val tabIcons = listOf(I.ic_sun, I.ic_calendar_week, I.ic_search, I.ic_dots)
 
 @Composable
-fun Workspace(s: Session, b: Book) {
+fun Workspace(s: Session, b: Book, today: java.time.LocalDate) {
     RecoveryLaunchers(s)
     val holder = rememberSaveableStateHolder()
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) { runCatching { Alerts.update(context, null, s.store.load()) } }
-    }
-    var today by remember(b.prefs.zone, s.fixedTime) { mutableStateOf(s.day) }
-    LaunchedEffect(b.prefs.zone, s.fixedTime) {
-        while (true) {
-            today = s.day
-            s.rollover()
-            delay(30_000)
-        }
     }
     val page = s.page
     val dock = (page in tabs || page == Page.ALL_TASKS) && s.selected == null

@@ -1,6 +1,7 @@
 package dev.gaurav.tasks
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import java.time.LocalDate
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.MaterialTheme
@@ -71,9 +72,9 @@ internal fun Palette.scheme() = (if (dark) darkColorScheme() else lightColorSche
 )
 
 @Composable
-fun TasksTheme(prefs: Preferences, content: @Composable () -> Unit) {
+fun TasksTheme(prefs: Preferences, day: LocalDate, content: @Composable () -> Unit) {
     val night = isSystemInDarkTheme()
-    val palette = remember(prefs.world, prefs.theme, night) { prefs.palette(night) }
+    val palette = remember(prefs.world, prefs.theme, prefs.rotationStart, night, day) { prefs.palette(night, day) }
     val scheme = remember(palette) { palette.scheme() }
     val density = LocalDensity.current
     CompositionLocalProvider(

@@ -76,4 +76,32 @@ class ThemeTest {
         assertEquals(1, sceneSample(720,336))
         assertEquals(1, sceneSample(500,360))
     }
+
+    @Test fun rotationFollowsThePlanningDateWithoutChangingSavedData() {
+        val date = java.time.LocalDate.parse("2028-02-28")
+        for (world in World.entries) {
+            val prefs=Preferences(theme="Dark",world=world.id)
+            assertSame(world,prefs.worldOn(date.plusDays(54)))
+            val enabled=prefs.toggleRotation(date)
+            assertEquals(date.toString(),enabled.rotationStart)
+            assertEquals(prefs,enabled.toggleRotation(date))
+            assertSame(world,enabled.worldOn(date))
+            val following=enabled.worldOn(date.plusDays(1))
+            assertNotSame(world,following)
+            assertSame(following,enabled.palette(false,date.plusDays(1)).world)
+            assertSame(world,enabled.worldOn(date.plusDays(World.entries.size.toLong())))
+            assertSame(world,enabled.worldOn(date.minusDays(World.entries.size.toLong())))
+            val pinned = enabled.toggleRotation(date.plusDays(1))
+            assertEquals("",pinned.rotationStart)
+            assertSame(following,pinned.worldOn(date.plusDays(2)))
+            val chosen=enabled.chooseWorld(world,date.plusDays(1))
+            assertSame(world,chosen.worldOn(date.plusDays(1)))
+            assertSame(following,chosen.worldOn(date.plusDays(2)))
+            val book=Book(prefs=chosen)
+            assertEquals(book,codec.decodeFromString<Book>(codec.encodeToString(book)).validate())
+        }
+        val legacy=Preferences(world="removed",rotationStart=date.toString())
+        assertSame(World.SKYWAY,legacy.worldOn(date.plusDays(1)))
+        assertTrue(runCatching { Book(prefs=legacy.copy(rotationStart="2028-02-30")).validate() }.isFailure)
+    }
 }

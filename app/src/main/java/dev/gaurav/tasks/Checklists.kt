@@ -29,7 +29,8 @@ fun Book.recentChecklists() = tasks.asSequence().filter { it.trash == 0L && it.n
     .distinct().take(5).toList()
 
 @Composable
-fun Welcome(s: Session, prefs: Preferences) {
+fun Welcome(s: Session) {
+    val day = s.day
     Column(Modifier.padding(horizontal=20.dp, vertical=12.dp)) {
         Txt("Your day is open", 27, 700, modifier = Modifier.semantics { heading() })
         Gap(6)
@@ -47,7 +48,7 @@ fun Welcome(s: Session, prefs: Preferences) {
         }
         Gap(12)
         Section("Pick a scene", "Customize") { s.go(Page.APPEARANCE) }
-        SceneStrip(prefs) { choice -> s.preferences { copy(world = choice.id) } }
+        SceneStrip { choice -> s.preferences { chooseWorld(choice, day) } }
         Gap(12)
         Box(Modifier.fillMaxWidth(), Alignment.Center) {
             Link("Restore from a backup") { s.go(Page.DATA_AND_RECOVERY) }

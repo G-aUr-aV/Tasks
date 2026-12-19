@@ -508,4 +508,33 @@ class DaylightTest {
         click("Close")
         ui.onNodeWithText("A local draft").assertExists()
     }
+
+    @Test fun dailyChangeCanBeEnabledReanchoredAndPinnedAfterMidnight() {
+        fixture()
+        val initial = session.book
+        ui.onNodeWithContentDescription("Appearance").performClick()
+        fun tap(title: String) {
+            ui.onNodeWithText(title).performScrollTo().performClick()
+            ready()
+        }
+        tap("Change scene daily")
+        val tomorrow = session.book.prefs.worldOn(time.toLocalDate().plusDays(1))
+        ui.onNodeWithText("Tomorrow · " + tomorrow.title).assertExists()
+        ui.onNodeWithText("Skyway").assertIsSelected()
+        ui.runOnIdle { session.fixedTime = time.plusDays(1) }
+        ready()
+        ui.onNodeWithText(tomorrow.title).assertIsSelected()
+        tap("Reef")
+        ui.onNodeWithText("Reef").assertIsSelected()
+        Assert.assertEquals("2026-12-15",session.book.prefs.rotationStart)
+        ui.runOnIdle { session.fixedTime = time.plusDays(2) }
+        ready()
+        val active = session.book.prefs.worldOn(time.toLocalDate().plusDays(2))
+        tap("Change scene daily")
+        ui.onNodeWithText(active.title).assertIsSelected()
+        val expected=initial.prefs.copy(world=active.id)
+        val saved=runBlocking { Store(ui.activity.application).load() }
+        Assert.assertEquals(expected,saved.prefs)
+        Assert.assertEquals(initial.tasks.map { it.id }.toSet(),saved.tasks.map { it.id }.toSet())
+    }
 }

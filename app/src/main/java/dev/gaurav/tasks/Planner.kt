@@ -31,7 +31,7 @@ data class Preferences(
     val zone: String = "", val sunday: Boolean = false, val carry: Boolean = true,
     val start: String = "Today", val snooze: Int = 10, val tracker: String = "",
     val notifications: Boolean = true,
-    val world: String = "skyway", val scenery: Boolean = true
+    val world: String = "skyway", val scenery: Boolean = true, val rotationStart: String = ""
 ) {
     fun zoneId(): ZoneId = if (zone.isEmpty()) ZoneId.systemDefault() else ZoneId.of(zone)
 }
@@ -120,6 +120,7 @@ data class Book(
         require(prefs.scale in 0.8f..1.6f && prefs.snooze in 1..1440)
         require(Page.starts.any { it.startId == prefs.start })
         require(prefs.tracker.isEmpty() || validTracker(prefs.tracker))
+        if (prefs.rotationStart.isNotEmpty()) require(prefs.rotationStart.date().year in 1..9999)
         prefs.zoneId()
         val folderIds = projects.map { it.id }.toSet()
         val taskIds = tasks.map { it.id }.toSet()

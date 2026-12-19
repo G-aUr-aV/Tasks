@@ -86,7 +86,7 @@ fun Today(s: Session, b: Book, day: LocalDate) {
 @Composable
 private fun OpenDay(s: Session, b: Book, count: Int) {
     if (b.tasks.isEmpty()) {
-        Welcome(s, b.prefs)
+        Welcome(s)
         return
     }
     if (count > 0) Empty(

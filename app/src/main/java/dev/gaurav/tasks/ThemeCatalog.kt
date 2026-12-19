@@ -1,6 +1,7 @@
 package dev.gaurav.tasks
 
 import androidx.annotation.DrawableRes
+import java.time.LocalDate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import dev.gaurav.tasks.R.drawable as Art
@@ -58,13 +59,32 @@ enum class World(
     }
 }
 
-fun Preferences.palette(systemDark: Boolean): Palette {
+/** The chosen id remains the anchor. Catch up after days away without alarms or writes. */
+fun Preferences.worldOn(day: LocalDate): World {
+    val base = World.resolve(world)
+    if (rotationStart.isEmpty() || base.id != world) return base
+    val days = day.toEpochDay() - rotationStart.date().toEpochDay()
+    val index = Math.floorMod(base.ordinal + days, World.entries.size.toLong())
+    return World.entries[index.toInt()]
+}
+
+fun Preferences.chooseWorld(selection: World, today: LocalDate) = copy(
+    world = selection.id,
+    rotationStart = if (rotationStart.isEmpty()) "" else today.toString()
+)
+
+fun Preferences.toggleRotation(today: LocalDate) = copy(
+    world = worldOn(today).id,
+    rotationStart = if (rotationStart.isEmpty()) today.toString() else ""
+)
+
+fun Preferences.palette(systemDark: Boolean, day: LocalDate = LocalDate.now(zoneId())): Palette {
     val dark = when (theme) {
         "Dark", "Pure black" -> true
         "Light" -> false
         else -> systemDark
     }
-    return Palette(World.resolve(world), dark, theme == "Pure black")
+    return Palette(worldOn(day), dark, theme == "Pure black")
 }
 
 private fun rgb(n: Int) = Color(n or 0xff000000.toInt())

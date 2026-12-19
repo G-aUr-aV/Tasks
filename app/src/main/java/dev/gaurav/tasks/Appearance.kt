@@ -14,7 +14,8 @@ import dev.gaurav.tasks.R.drawable as I
 @Composable
 fun Appearance(s: Session, b: Book) {
     val p = b.prefs
-    val plan = b.agenda(s.day, s.day)
+    val day = s.day
+    val plan = remember(b.tasks, p.zone, day) { b.agenda(day,day) }
     Box(Modifier.clip(RoundedCornerShape(20.dp))) {
         DayHead(s.day, plan.done.size, plan.total, p, { s.openWeek(s.day) }, { s.openWeek(s.day) })
     }
@@ -27,12 +28,12 @@ fun Appearance(s: Session, b: Book) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             worlds.forEach { world ->
                 val active = world == c.world
-                val palette = p.copy(world = world.id).palette(isSystemInDarkTheme())
+                val palette = world.preview()
                 val shape = RoundedCornerShape(16.dp)
                 Column(Modifier.weight(1f).clip(shape).background(palette.panel)
                     .then(if (active) Modifier.border(2.dp, c.btn, shape) else Modifier)
                     .semantics { selected = active }
-                    .clickable(role = Role.RadioButton) { s.preferences { copy(world = world.id) } }) {
+                    .clickable(role = Role.RadioButton) { s.preferences { chooseWorld(world, day) } }) {
                     Panorama(palette, Modifier.fillMaxWidth().aspectRatio(SCENE_ASPECT))
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Txt(world.title, 15, 600, palette.ink, Modifier.weight(1f))
@@ -44,6 +45,15 @@ fun Appearance(s: Session, b: Book) {
         }
         Gap(12)
     }
+    Panel {
+        MenuRow("Change scene daily", I.ic_repeat,
+            if (p.rotationStart.isEmpty()) "Start with the selected scene"
+            else "Tomorrow · " + p.worldOn(day.plusDays(1)).title,
+            switch = p.rotationStart.isNotEmpty()) {
+                s.preferences { toggleRotation(day) }
+            }
+    }
+    Gap(12)
     Section("Reading and motion")
     Panel {
         MenuRow("Show artwork", I.ic_cloud, "Turn off for a compact Today", switch = p.scenery) {
@@ -63,11 +73,16 @@ fun Appearance(s: Session, b: Book) {
 }
 
 @Composable
-fun SceneStrip(prefs: Preferences, choose: (World) -> Unit) {
-    val night = isSystemInDarkTheme()
+private fun World.preview(): Palette {
+    val palette = c
+    return remember(this,palette.dark,palette.black) { Palette(this,palette.dark,palette.black) }
+}
+
+@Composable
+fun SceneStrip(choose: (World) -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         for (scene in World.entries) {
-            val palette = remember(prefs.theme, scene, night) { prefs.copy(world = scene.id).palette(night) }
+            val palette = scene.preview()
             val shape = RoundedCornerShape(16.dp)
             val active = c.world == scene
             Box(Modifier.size(89.dp, 68.dp).clip(shape).then(if(active) Modifier.border(2.dp,c.btn,shape) else Modifier)
