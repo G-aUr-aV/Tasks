@@ -61,9 +61,7 @@ fun Task.excerpt(query: String, length: Int = 134): String {
     val end = minOf(notes.length, start + length)
     return (if (start > 0) "…" else "") +
         checkPattern
-            .replace(notes.substring(start, end)) { m ->
-                (if (m.groupValues[1] == " ") "○ " else "✓ ") + m.groupValues[2]
-            }
+            .replace(notes.substring(start, end)) { m -> m.groupValues[2] }
             .replace(Regex("""\s+"""), " ")
             .trim() +
         (if (end < notes.length) "…" else "")

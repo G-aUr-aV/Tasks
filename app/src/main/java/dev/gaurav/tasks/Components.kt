@@ -3,6 +3,7 @@ package dev.gaurav.tasks
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.progressSemantics
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -200,13 +201,16 @@ fun MenuRow(
     danger: Boolean = false,
     switch: Boolean? = null,
     iconColor: Color? = null,
+    selectedChoice: Boolean? = null,
     click: (() -> Unit)? = null,
 ) {
     Row(
         Modifier.fillMaxWidth()
             .heightIn(min = if (sub.isEmpty()) 60.dp else 74.dp)
             .then(
-                if (click != null)
+                if (click != null && selectedChoice != null) {
+                    Modifier.selectable(selectedChoice, role = Role.RadioButton, onClick = click)
+                } else if (click != null)
                     Modifier.semantics {
                             if (switch != null)
                                 toggleableState = androidx.compose.ui.state.ToggleableState(switch)
@@ -242,7 +246,10 @@ fun MenuRow(
             Space()
             Txt(value, 14, 500, c.muted, Modifier.widthIn(max = 115.dp))
         }
-        if (switch != null) Switch(switch, null)
+        if (selectedChoice != null) {
+            Space(4)
+            if (selectedChoice) IconPic(I.ic_check, 22, c.action) else Spacer(Modifier.size(22.dp))
+        } else if (switch != null) Switch(switch, null)
         else if (click != null) {
             Space(4)
             IconPic(I.ic_chevron_right, 18)

@@ -158,21 +158,35 @@ class CaptureTest : WorkspaceFixture() {
         val field = ui.onNodeWithContentDescription("Task title")
         val title = "Send the files tomorrow"
         field.performTextInput(title)
+        ui.onNodeWithText("Use Tue 15 Dec").assertIsDisplayed().assertHasClickAction()
+        Assert.assertEquals("2026-12-14", session.draftFor("Today")!!.task().plan)
         capture("suggestion")
-        click("Plan for Tue 15 Dec")
+        click("Use Tue 15 Dec")
         ui.onNodeWithText("Send the files").assertIsDisplayed()
+        ui.onNodeWithText("Tomorrow").assertIsDisplayed()
+        capture("suggestion-applied")
         click("Undo suggestion")
         ui.onNodeWithText(title).assertIsDisplayed()
         click("Add")
         val literal = session.book.tasks.first { it.title == title }
         Assert.assertEquals(session.day.toString(), literal.plan)
         field.performTextInput("Test on Friday")
-        click("Plan for Fri 18 Dec")
+        click("Use Fri 18 Dec")
         click("Add")
         val planned = session.book.tasks.first { it.title == "Test" }
         Assert.assertEquals("2026-12-18", planned.plan)
         field.performTextInput("Find a sketchbook #Studio")
         click("Use #Studio")
+        click("Studio")
+        val option =
+            SemanticsMatcher.expectValue(
+                androidx.compose.ui.semantics.SemanticsProperties.Role,
+                androidx.compose.ui.semantics.Role.RadioButton,
+            )
+        ui.onNode(hasText("Studio") and option).assertIsSelected()
+        ui.onNode(hasText("No project") and option).assertIsNotSelected()
+        capture("selected-project")
+        ui.onNodeWithContentDescription("Close").performClick()
         click("Add")
         val task = session.book.tasks.single { it.title == "Find a sketchbook" }
         Assert.assertEquals("Studio", session.book.project(task.project)?.name)

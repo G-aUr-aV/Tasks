@@ -16,12 +16,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.gaurav.tasks.R.drawable as I
 import java.time.YearMonth
+import kotlin.math.roundToInt
 
 @Composable
 fun Field(
@@ -70,7 +72,7 @@ fun Tabs(names: List<String>, active: String, choose: (String) -> Unit) {
             val shape = RoundedCornerShape(14.dp)
             Box(
                 Modifier.weight(1f)
-                    .heightIn(min = 46.dp)
+                    .heightIn(min = 48.dp)
                     .then(
                         if (selected) Modifier.shadow(2.dp, shape).background(c.strong)
                         else Modifier.clip(shape)
@@ -101,7 +103,7 @@ fun Choices(options: List<String>, choice: String, select: (String) -> Unit) {
     Panel {
         options.forEachIndexed { i, label ->
             if (i > 0) Line()
-            MenuRow(label, if (choice == label) I.ic_check else null) { select(label) }
+            MenuRow(label, selectedChoice = choice == label) { select(label) }
         }
     }
 }
@@ -122,12 +124,6 @@ fun CalendarGrid(s: Session, selected: String, onDate: (String) -> Unit) {
             if (ym.year < 9999 || ym.monthValue < 12) month = ym.plusMonths(1).toString()
         }
     }
-    Row {
-        (if (sunday) "SMTWTFS" else "MTWTFSS").forEach {
-            Txt(it.toString(), 13, 500, c.muted, Modifier.weight(1f), center = true)
-        }
-    }
-    Gap(8)
     val tasks = s.book.tasks
     val planned =
         remember(tasks) {
@@ -140,42 +136,96 @@ fun CalendarGrid(s: Session, selected: String, onDate: (String) -> Unit) {
                     }
             }
         }
-    repeat((offset + ym.lengthOfMonth() + 6) / 7) { week ->
-        Row {
-            repeat(7) { i ->
-                val n = week * 7 + i + 1 - offset
-                if (n !in 1..ym.lengthOfMonth()) Spacer(Modifier.weight(1f))
-                else {
-                    val date = ym.atDay(n)
-                    val sel = date.toString() == selected
-                    Box(
-                        Modifier.weight(1f)
-                            .height(48.dp)
-                            .clip(CircleShape)
-                            .semantics {
-                                this.selected = sel
-                                contentDescription = date.label("d MMMM yyyy")
-                                if (date.toString() in planned) stateDescription = "Has tasks"
-                            }
-                            .clickable { onDate(date.toString()) },
-                        Alignment.Center,
-                    ) {
-                        Box(
-                            Modifier.size(40.dp)
-                                .then(
-                                    when {
-                                        sel -> Modifier.background(c.primary, CircleShape)
-                                        date == s.day ->
-                                            Modifier.border(1.4.dp, c.action, CircleShape)
-                                        else -> Modifier
+    // Move the weekday headings and all weeks together. Under 336 dp, fitting
+    // seven days to the viewport would give adjacent dates overlapping hit areas.
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val marker = maxOf(40.dp, (24 * LocalDensity.current.fontScale).dp)
+        val cellHeight = marker + 8.dp
+        val windowWidth = maxWidth
+        val gridWidth = maxOf(windowWidth, cellHeight * 7)
+        val scroll = rememberScrollState()
+        val active = (initial.dayOfWeek.value - if (sunday) 0 else 1) % 7
+        LaunchedEffect(active, scroll.maxValue) {
+            if (scroll.maxValue != Int.MAX_VALUE) {
+                scroll.scrollTo((active / 6f * scroll.maxValue).roundToInt())
+            }
+        }
+        Column(Modifier.fillMaxWidth()) {
+            if (gridWidth > windowWidth) {
+                val visible = windowWidth / gridWidth
+                val palette = c
+                Canvas(Modifier.fillMaxWidth().padding(vertical = 5.dp).height(3.dp)) {
+                    val travel = size.width * (1f - visible)
+                    val offsetFraction = scroll.value.toFloat() / scroll.maxValue.coerceAtLeast(1)
+                    val radius = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
+                    drawRoundRect(palette.line, cornerRadius = radius)
+                    drawRoundRect(
+                        palette.action,
+                        androidx.compose.ui.geometry.Offset(offsetFraction * travel, 0f),
+                        androidx.compose.ui.geometry.Size(size.width * visible, size.height),
+                        radius,
+                    )
+                }
+            }
+            Column(Modifier.horizontalScroll(scroll)) {
+                Row(Modifier.width(gridWidth)) {
+                    (if (sunday) "SMTWTFS" else "MTWTFSS").forEach {
+                        Txt(it.toString(), 13, 500, c.muted, Modifier.weight(1f), center = true)
+                    }
+                }
+                Gap(8)
+                repeat((offset + ym.lengthOfMonth() + 6) / 7) { week ->
+                    Row(Modifier.width(gridWidth)) {
+                        repeat(7) { i ->
+                            val n = week * 7 + i + 1 - offset
+                            if (n !in 1..ym.lengthOfMonth()) Spacer(Modifier.weight(1f))
+                            else {
+                                val date = ym.atDay(n)
+                                val sel = date.toString() == selected
+                                Box(
+                                    Modifier.weight(1f)
+                                        .height(cellHeight)
+                                        .clip(CircleShape)
+                                        .semantics {
+                                            this.selected = sel
+                                            contentDescription = date.label("d MMMM yyyy")
+                                            if (date.toString() in planned)
+                                                stateDescription = "Has tasks"
+                                        }
+                                        .clickable(role = Role.Button) { onDate(date.toString()) },
+                                    Alignment.Center,
+                                ) {
+                                    Box(
+                                        Modifier.size(marker)
+                                            .then(
+                                                when {
+                                                    sel ->
+                                                        Modifier.background(c.primary, CircleShape)
+                                                    date == s.day ->
+                                                        Modifier.border(
+                                                            1.4.dp,
+                                                            c.action,
+                                                            CircleShape,
+                                                        )
+                                                    else -> Modifier
+                                                }
+                                            ),
+                                        Alignment.Center,
+                                    ) {
+                                        Txt(
+                                            "$n",
+                                            16,
+                                            if (sel) 600 else 400,
+                                            if (sel) c.onPrimary else c.ink,
+                                        )
                                     }
-                                ),
-                            Alignment.Center,
-                        ) {
-                            Txt("$n", 16, if (sel) 600 else 400, if (sel) c.onPrimary else c.ink)
+                                    if (date.toString() in planned && !sel)
+                                        Box(Modifier.align(Alignment.BottomCenter)) {
+                                            Dot(c.success, 4)
+                                        }
+                                }
+                            }
                         }
-                        if (date.toString() in planned && !sel)
-                            Box(Modifier.align(Alignment.BottomCenter)) { Dot(c.success, 4) }
                     }
                 }
             }

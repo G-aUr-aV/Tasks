@@ -5,7 +5,12 @@ import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
 /** An offer, never an automatic rewrite. Add always uses the title visible in the editor. */
-data class CaptureHint(val label: String, val before: Task, val after: Task)
+data class CaptureHint(val label: String, val before: Task, val after: Task, val field: Field) {
+    enum class Field {
+        PLAN,
+        PROJECT,
+    }
+}
 
 private val daySuffix =
     Regex(
@@ -24,6 +29,7 @@ fun captureHint(task: Task, projects: List<Project>, today: LocalDate): CaptureH
                 "Use #" + project.name,
                 task,
                 task.copy(title = title, project = project.id),
+                CaptureHint.Field.PROJECT,
             )
         }
     }
@@ -46,8 +52,9 @@ fun captureHint(task: Task, projects: List<Project>, today: LocalDate): CaptureH
         }
     if (date.year !in 1..9999) return null
     return CaptureHint(
-        "Plan for " + date.label("EEE d MMM"),
+        "Use " + date.label("EEE d MMM"),
         task,
         task.copy(title = title, plan = date.toString()),
+        CaptureHint.Field.PLAN,
     )
 }

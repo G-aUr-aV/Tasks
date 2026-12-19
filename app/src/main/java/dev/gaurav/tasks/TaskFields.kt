@@ -1,5 +1,3 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-
 package dev.gaurav.tasks
 
 import androidx.compose.foundation.*
@@ -83,7 +81,7 @@ internal fun TaskFields(s: Session, b: Book, t: Task) {
 @Composable
 private fun ProjectPicker(s: Session, b: Book, t: Task) {
     Panel {
-        MenuRow("No project", I.ic_folder, value = if (t.project == "") "✓" else "") {
+        MenuRow("No project", I.ic_folder, selectedChoice = t.project.isEmpty()) {
             s.applyField(t.copy(project = ""), "Project removed")
         }
         b.projects
@@ -94,7 +92,7 @@ private fun ProjectPicker(s: Session, b: Book, t: Task) {
                     p.name,
                     ProjectSymbol.forProject(p).icon,
                     iconColor = c.projects[p.color],
-                    value = if (t.project == p.id) "✓" else "",
+                    selectedChoice = t.project == p.id,
                 ) {
                     s.applyField(t.copy(project = p.id), "Project changed")
                 }

@@ -1,6 +1,7 @@
 package dev.gaurav.tasks
 
 import androidx.compose.ui.test.*
+import androidx.compose.ui.unit.dp
 import java.time.*
 import kotlinx.coroutines.runBlocking
 import org.junit.*
@@ -70,7 +71,14 @@ class AdaptiveLayoutTest : WorkspaceFixture() {
             ui.onNodeWithContentDescription("Complete Pay electricity bill").assertIsDisplayed()
             ui.onNodeWithContentDescription("Choose plan date").performClick()
             ready()
+            val today = ui.onNodeWithContentDescription("14 December 2026")
+            val sunday = ui.onNodeWithContentDescription("20 December 2026")
+            today.assertIsDisplayed().assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
             capture("double-month")
+            sunday.performScrollTo().performClick()
+            ready()
+            sunday.assertIsSelected().assertIsDisplayed().assertWidthIsAtLeast(48.dp)
+            capture("double-month-sunday")
             ui.onNodeWithContentDescription("Close").performClick()
             ready()
             val field = ui.onNodeWithContentDescription("Task title")

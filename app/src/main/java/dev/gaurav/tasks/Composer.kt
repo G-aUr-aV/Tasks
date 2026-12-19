@@ -118,14 +118,20 @@ fun Composer(s: Session, key: String) {
             }
         }
         if (expanded) {
+            val projects = s.book.projects
+            val day = s.day
+            val suggestion = remember(task, projects, day) { captureHint(task, projects, day) }
+            val applied = draft.lastHint()
+            val separate = compact && (suggestion != null || applied != null)
+            if (separate) {
+                Row(Modifier.padding(horizontal = 10.dp).horizontalScroll(rememberScrollState())) {
+                    CaptureOffers(suggestion, applied, draft)
+                }
+            }
             Row(
                 Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val projects = s.book.projects
-                val day = s.day
-                val suggestion = remember(task, projects, day) { captureHint(task, projects, day) }
-                val applied = draft.lastHint()
                 val scroll = rememberScrollState()
                 LaunchedEffect(suggestion?.label, applied?.label) {
                     if (suggestion != null || applied != null) scroll.scrollTo(0)
@@ -134,17 +140,21 @@ fun Composer(s: Session, key: String) {
                     Modifier.weight(1f).horizontalScroll(scroll),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    if (suggestion != null) {
-                        Chip(suggestion.label, I.ic_check, true) {
-                            draft.applyHint(suggestion, false)
+                    val appliedProject = applied?.field == CaptureHint.Field.PROJECT
+                    val appliedDate = applied?.field == CaptureHint.Field.PLAN
+                    if (appliedProject) {
+                        Chip(
+                            s.book.project(task.project)?.name ?: "No project",
+                            I.ic_folder,
+                            true,
+                        ) {
+                            edit(Sheet.CHOOSE_PROJECT)
                         }
                     }
-                    if (applied != null) {
-                        Chip("Undo suggestion", I.ic_undo_2, true) {
-                            draft.applyHint(applied, true)
-                        }
+                    Chip(task.plan.dayLabel(s.day), I.ic_calendar_week, appliedDate) {
+                        edit(Sheet.PLAN_FOR)
                     }
-                    Chip(task.plan.dayLabel(s.day), I.ic_calendar_week) { edit(Sheet.PLAN_FOR) }
+                    if (!separate) CaptureOffers(suggestion, applied, draft)
                     if (task.notes.isNotEmpty()) {
                         val steps = remember(task.notes) { task.checks().size }
                         Chip(
@@ -155,9 +165,10 @@ fun Composer(s: Session, key: String) {
                             edit(Sheet.EDIT_NOTES)
                         }
                     }
-                    Chip(s.book.project(task.project)?.name ?: "No project", I.ic_folder) {
-                        edit(Sheet.CHOOSE_PROJECT)
-                    }
+                    if (!appliedProject)
+                        Chip(s.book.project(task.project)?.name ?: "No project", I.ic_folder) {
+                            edit(Sheet.CHOOSE_PROJECT)
+                        }
                     if (task.deadline.isNotEmpty())
                         Chip("Due " + task.deadline.dayLabel(s.day), I.ic_flag) {
                             edit(Sheet.DEADLINE)
@@ -173,6 +184,31 @@ fun Composer(s: Session, key: String) {
                 }
                 Hit(I.ic_dots, "Add details") { edit(Sheet.ADD_DETAILS) }
             }
+        }
+    }
+}
+
+// A link offers a change. Only the destination chip is highlighted after a tap.
+@Composable
+private fun CaptureOffers(suggestion: CaptureHint?, applied: CaptureHint?, draft: CaptureDraft) {
+    if (applied != null) {
+        Link("Undo suggestion") { draft.applyHint(applied, true) }
+    }
+    if (suggestion != null) {
+        Row(
+            Modifier.heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(role = Role.Button) { draft.applyHint(suggestion, false) }
+                .padding(horizontal = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconPic(
+                if (suggestion.field == CaptureHint.Field.PLAN) I.ic_calendar_days else I.ic_folder,
+                17,
+                c.action,
+            )
+            Space(5)
+            Txt(suggestion.label, 14, 600, c.action, Modifier.widthIn(max = 260.dp), lines = 1)
         }
     }
 }
